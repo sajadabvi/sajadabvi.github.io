@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Why L1 Gives Zeros: The Geometry of L1 and L2 Regularization. Lecture notes on ridge, lasso and their relatives.">
+    <title>Why L1 Gives Zeros: The Geometry of L1 and L2 Regularization - Sajad Abavisani</title>
+    <link rel="stylesheet" href="/styles/custom.css">
+<script>
+window.MathJax = {
+  tex: {
+    tags: 'ams',
+    macros: {
+      R: '\\mathbb{R}', E: '\\mathbb{E}', sign: '\\operatorname{sign}', diag: '\\operatorname{diag}',
+      bw: '\\mathbf{w}', bx: '\\mathbf{x}', by: '\\mathbf{y}', bu: '\\mathbf{u}', bg: '\\mathbf{g}', bv: '\\mathbf{v}',
+      be: '\\mathbf{e}', ba: '\\mathbf{a}', bzero: '\\mathbf{0}',
+      what: '\\hat{\\mathbf{w}}', wstar: '\\mathbf{w}^{\\star}', Xm: '\\mathbf{X}', Hm: '\\mathbf{H}', Im: '\\mathbf{I}',
+      norm: ['\\lVert #1\\rVert', 1], one: ['\\lVert #1\\rVert_1', 1], two: ['\\lVert #1\\rVert_2', 1],
+      S: '\\mathcal{S}', N: '\\mathcal{N}', B: '\\mathcal{B}', argmin: '\\operatorname*{arg\\,min}'
+    }
+  },
+  svg: { fontCache: 'global' },
+  startup: {
+    pageReady: () => MathJax.startup.defaultPageReady().then(() => { document.body.setAttribute('data-mathjax', 'done'); })
+  }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" defer></script>
+
+<style>
+html { scroll-padding-top: 5.5rem; }  /* keep anchor targets (incl. MathJax equation refs) clear of the sticky header */
+.notes { --ink: #1e293b; --ink2: #64748b; --rule: #cbd5e1; --blue: #257de0; --orange: #f47230; --tint: #f4f7fb; --tint2: #fbf6f2;
+  max-width: 780px; margin: 0 auto; color: var(--ink); font-family: Charter, "Iowan Old Style", Georgia, serif;
+  font-size: 1.08rem; line-height: 1.65; }
+.notes .crumb { font-family: inherit; font-size: 0.95rem; margin-bottom: 1.5rem; }
+.notes .crumb a { color: #3b82f6; text-decoration: none; }
+.notes p { margin: 0 0 0.9em 0; color: var(--ink); line-height: 1.65; }
+.notes a { color: #2563eb; text-decoration: none; }
+.notes a:hover { text-decoration: underline; }
+.notes h1, .notes h2, .notes h3, .notes h4 { color: var(--ink); font-family: inherit; font-weight: bold; border: none; padding: 0; scroll-margin-top: 5rem; }
+.notes h2 { font-size: 1.55rem; margin: 2.2em 0 0.6em; line-height: 1.25; }
+.notes h3 { font-size: 1.2rem; margin: 1.6em 0 0.45em; }
+.notes h4 { font-size: 1.05rem; margin: 1.2em 0 0.3em; font-style: italic; font-weight: normal; }
+.notes h2 .num, .notes h3 .num { color: var(--ink2); margin-right: 0.45em; font-weight: normal; }
+.notes .title { margin: 0 0 1.2em; }
+.notes .title h1 { font-size: 2.3rem; line-height: 1.15; margin: 0 0 0.35em; letter-spacing: -0.01em; }
+.notes .title .sub { font-size: 1.2rem; color: var(--ink2); font-style: italic; margin-bottom: 0.9em; line-height: 1.4; }
+.notes .title .meta { font-size: 0.95rem; color: var(--ink2); border-top: 1px solid var(--rule); padding-top: 0.6em; }
+.notes .title .meta a.pdf { font-weight: 600; }
+.notes .video { position: relative; aspect-ratio: 16 / 9; margin: 1.2em 0 1.4em; background: #0f172a; border-radius: 6px; overflow: hidden; }
+.notes .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.notes .lede { font-size: 1.12rem; margin: 1.2em 0 1em; }
+.notes .box { border-left: 3px solid var(--blue); background: var(--tint); padding: 0.75em 1em 0.4em; margin: 1.1em 0 1.3em; border-radius: 0 4px 4px 0; }
+.notes .box.warn { border-left-color: var(--orange); background: var(--tint2); }
+.notes .box.plain { border-left-color: #94a3b8; background: #f6f7f9; }
+.notes .box .lab { font-variant: small-caps; letter-spacing: 0.04em; font-weight: bold; color: var(--ink2); display: block; margin-bottom: 0.25em; }
+.notes .box p:last-child { margin-bottom: 0.4em; }
+.notes figure { margin: 1.6em 0 1.7em; text-align: center; }
+.notes figure img { max-width: 100%; height: auto; background: #fff; }
+.notes figure img:hover { transform: none; box-shadow: none; }
+.notes figcaption { text-align: left; font-size: 0.93rem; line-height: 1.5; margin-top: 0.6em; color: #334155; }
+.notes .tablewrap, .notes mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+.notes mjx-container[display="true"] { margin: 0.9em 0 !important; padding: 0.1em 0; }
+.notes table { border-collapse: collapse; margin: 1em auto 1.3em; font-size: 0.95rem; }
+.notes caption { caption-side: top; text-align: left; font-size: 0.93rem; margin-bottom: 0.5em; color: #334155; }
+.notes th, .notes td { padding: 0.35em 0.75em; text-align: left; vertical-align: top; }
+.notes thead th { border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--ink); font-weight: bold; }
+.notes tbody tr:last-child td { border-bottom: 1.5px solid var(--ink); }
+.notes .toc { columns: 2; column-gap: 2.2em; font-size: 0.98rem; margin: 0.4em 0 1.4em; }
+.notes .toc div { break-inside: avoid; margin-bottom: 0.25em; }
+.notes .toc .s { padding-left: 1.3em; color: #475569; font-size: 0.92rem; }
+.notes ol, .notes ul { margin: 0.3em 0 0.9em 1.4em; padding: 0; color: var(--ink); }
+.notes ol { list-style: decimal; } .notes ul { list-style: disc; }
+.notes li { margin-bottom: 0.35em; line-height: 1.6; color: var(--ink); }
+.notes .nw { white-space: nowrap; }
+.notes .small { font-size: 0.92rem; }
+.notes code { font-size: 0.9em; background: #f1f5f9; padding: 0.05em 0.3em; border-radius: 3px; }
+.notes .refs p { text-indent: -1.4em; padding-left: 1.4em; font-size: 0.93rem; margin-bottom: 0.45em; }
+.notes .qa .q { font-weight: bold; margin-top: 0.9em; margin-bottom: 0.3em; }
+.notes .cols { display: flex; gap: 1.2em; }
+.notes .cols > div { flex: 1; min-width: 0; }
+.notes hr.light { border: none; border-top: 1px solid var(--rule); margin: 1.5em 0; }
+@media (max-width: 700px) {
+  .notes { font-size: 1rem; }
+  .notes .title h1 { font-size: 1.8rem; }
+  .notes .toc { columns: 1; }
+  .notes .cols { flex-direction: column; gap: 0; }
+  .notes figure img { width: 100% !important; }
+}
+</style>
+
+</head>
+<body>
+    <a href="#main" class="skip-link">Skip to main content</a>
+
+    <header>
+        <nav>
+            <a href="/" class="site-title">Sajad Abavisani</a>
+
+            <button class="hamburger" aria-expanded="false" aria-label="Open menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/projects/">Projects</a>
+                <a href="/resume/">Resume</a>
+                <a href="/blog/">Blog</a>
+                <a href="/contact/">Contact</a>
+                <a href="/photography/">Photography</a>
+            </div>
+        </nav>
+    </header>
+
+    <main id="main">
+        <article class="notes">
+            <div class="crumb"><a href="/blog/">&larr; All posts</a></div>
+
+
+<!-- ============================== TITLE ============================== -->
+<div class="title">
+  <h1>Why L1 Gives Zeros<br>The Geometry of L1 and L2 Regularization</h1>
+  <div class="sub">Lecture notes on ridge, lasso and their relatives: the picture with the diamond and the circle, made precise, and the calculus, statistics and algorithms behind it.</div>
+  <div class="meta">Sajad Abavisani · Lecture notes · December 2026 · <a class="pdf" href="Why_L1_Gives_Zeros_lecture_notes.pdf">Download the PDF (13 pages)</a> · <a class="pdf" href="https://youtu.be/VL29T_KYfK8">Watch the video</a><br>Every contact point and every number below is computed, not drawn by hand.</div>
+<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/VL29T_KYfK8" title="Why L1 Gives Zeros (video)" loading="lazy" allowfullscreen allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+</div>
+
+<p class="lede">Add \(\lambda\sum_j w_j^2\) to a loss and every weight gets a little smaller. Add \(\lambda\sum_j |w_j|\) instead and many weights become <em>exactly</em> zero. The two penalties differ by one exponent, yet one shrinks and the other selects. The classic explanation is a picture: a diamond and a circle, and an ellipse that touches them. These notes take that picture seriously. We make it precise (§2–3), explain why the diamond's corners win so often (§3), reach the same conclusion three more ways — through one-dimensional calculus (§4), through priors (§5) and through the optimizer (§7) — and then turn to what practitioners need: paths, correlated features, the bias–variance trade, and how to answer the question in an interview (§6, §8–10).</p>
+
+<div class="box">
+<span class="lab">The answer in fifteen seconds</span>
+<p>Penalizing \(\one{\bw}\) is the same as restricting the weights to an \(\ell_1\) ball, a diamond whose corners sit on the coordinate axes. The solution is the first point where the loss's level sets touch that ball, and a pointed corner is the first point of contact for a whole range of loss shapes, so the solution often lies on an axis: some weights are exactly zero. The \(\ell_2\) ball is round, contact happens at a generic point, and weights shrink without vanishing. In calculus terms, \(|w|\) keeps pulling with constant force \(\lambda\) right up to zero, while the pull of \(w^2\) fades as \(w\to 0\).</p>
+</div>
+
+<h3 style="margin-top:1.3em">Contents</h3>
+<div class="toc">
+<div><a href="#sec-1">1 &nbsp;Setup: penalties, budgets and balls</a></div>
+<div class="s">1.1 Two forms of one problem · 1.2 The \(\ell_p\) balls</div>
+<div><a href="#sec-2">2 &nbsp;The picture: first contact</a></div>
+<div class="s">2.1 Grow the ball · 2.2 Grow the contours · 2.3 The tangency condition</div>
+<div><a href="#sec-3">3 &nbsp;Why corners win</a></div>
+<div class="s">3.1 Normal cones · 3.2 Projection wedges · 3.3 Many dimensions</div>
+<div><a href="#sec-4">4 &nbsp;One dimension: soft thresholding vs shrinkage</a></div>
+<div><a href="#sec-5">5 &nbsp;The Bayesian reading: Laplace and Gaussian priors</a></div>
+<div><a href="#sec-6">6 &nbsp;Regularization paths and the bias–variance trade</a></div>
+<div><a href="#sec-7">7 &nbsp;Optimization: why SGD does not give zeros</a></div>
+<div><a href="#sec-8">8 &nbsp;Correlated features and the elastic net</a></div>
+<div><a href="#sec-9">9 &nbsp;Practical notes</a></div>
+<div><a href="#sec-10">10 Interview card</a></div>
+<div><a href="#sec-a">A &nbsp;Derivations</a> · <a href="#sec-b">B &nbsp;Notation</a> · <a href="#sec-refs">References</a></div>
+</div>
+
+<!-- ============================== 1 ============================== -->
+<h2 id="sec-1"><span class="num">1</span>Setup: penalties, budgets and balls</h2>
+
+<p>We fit weights \(\bw\in\R^d\) by minimizing a loss \(L(\bw)\). For linear regression with \(n\) examples, design matrix \(\Xm\in\R^{n\times d}\) and targets \(\by\), the loss is \(L(\bw)=\frac{1}{2n}\two{\by-\Xm\bw}^2\). Writing \(\what\) for the unregularized minimizer and \(\Hm=\frac1n\Xm^\top\Xm\) for the Hessian, the same loss is a quadratic bowl around \(\what\):</p>
+\begin{equation}\label{eq:bowl}
+L(\bw) \;=\; \tfrac12(\bw-\what)^\top \Hm\,(\bw-\what) \;+\; \text{const}.
+\end{equation}
+<p>Its level sets are ellipses (ellipsoids in higher dimension) centred at \(\what\), with axes along the eigenvectors of \(\Hm\). Every two-dimensional picture below uses one running example: \(\what=(2.0,\,0.9)\) and \(\Hm=\begin{pmatrix}1.00&0.35\\0.35&0.55\end{pmatrix}\). Nothing in the argument needs the loss to be quadratic; any convex, smooth \(L\) has convex level sets around its minimizer, and the geometry is the same.</p>
+
+<h3><span class="num">1.1</span>Two forms of one problem</h3>
+<p>Regularization is usually written in <em>penalized</em> form,</p>
+\begin{equation}\label{eq:pen}
+\text{lasso: }\;\min_{\bw}\; L(\bw)+\lambda\one{\bw},\qquad\qquad \text{ridge: }\;\min_{\bw}\; L(\bw)+\tfrac{\lambda}{2}\two{\bw}^2,
+\end{equation}
+<p>with \(\one{\bw}=\sum_j|w_j|\) and \(\two{\bw}^2=\sum_j w_j^2\). The geometry is easier to see in <em>constrained</em> form, where the penalty becomes a budget \(t\):</p>
+\begin{equation}\label{eq:con}
+\min_{\bw}\; L(\bw)\quad\text{subject to}\quad \one{\bw}\le t \qquad\big(\text{or }\two{\bw}\le t\big).
+\end{equation}
+<p>For convex \(L\) the two forms trace out the same solutions. If \(\wstar\) solves the penalized problem with some \(\lambda>0\), it solves the constrained problem with \(t=\one{\wstar}\). Conversely, a constrained solution with an active budget satisfies the optimality (KKT) conditions with some multiplier \(\lambda\ge0\), and that \(\lambda\) is the matching penalty. The correspondence \(\lambda\leftrightarrow t\) depends on the data, and it need not be one-to-one (several \(\lambda\) can give the same solution, for example every \(\lambda\ge\lambda_{\max}\) gives \(\wstar=\bzero\) in §6). But larger \(\lambda\) always means a tighter budget. In the running example with \(t=1\), the lasso's matching penalty is \(\lambda=1.315\) and ridge's is \(\lambda=1.415\).</p>
+
+<h3><span class="num">1.2</span>The \(\ell_p\) balls</h3>
+<p>The budget set \(\B_p(t)=\{\bw:\norm{\bw}_p\le t\}\) is a ball for the \(\ell_p\) norm \(\norm{\bw}_p=(\sum_j|w_j|^p)^{1/p}\). Its shape is the whole story (<span class="nw">Figure 1</span>). The \(\ell_2\) ball is round: a disk, a sphere. The \(\ell_1\) ball is a <em>diamond</em> in two dimensions and an octahedron in three; in \(d\) dimensions it is the cross-polytope, the convex hull of the \(2d\) points \(\pm t\be_j\). Its corners lie exactly on the coordinate axes, and every point on a corner or an edge has some coordinates equal to zero. Below \(p=1\) the ball is pointier still but no longer convex; at \(p=\infty\) it becomes a square whose corners sit on the diagonals.</p>
+
+<figure>
+<img src="figs/fig_balls.svg" alt="Unit balls for several p, an octahedron and a sphere">
+<figcaption><b>Figure 1.</b> (a) Unit balls \(\{\bw:\norm{\bw}_p\le1\}\) in the plane. The \(\ell_1\) ball (orange) is a diamond with its four corners on the axes; the \(\ell_2\) ball (blue) is a disk; the elastic-net ball \(\frac12\one{\bw}+\frac12\two{\bw}^2\le1\) (violet) keeps the corners but rounds the edges. The \(p=\frac12\) ball is pointier but not convex. (b, c) In three dimensions the \(\ell_1\) ball is an octahedron with six vertices on the axes and twelve edges lying in the coordinate planes; the \(\ell_2\) ball is a sphere with no special points.</figcaption>
+</figure>
+
+<!-- ============================== 2 ============================== -->
+<h2 id="sec-2"><span class="num">2</span>The picture: first contact</h2>
+
+<p>Put the loss's elliptical level sets and the ball on the same axes (<span class="nw">Figure 2</span>). There are two ways to find the solution, and they always agree.</p>
+
+<h3><span class="num">2.1</span>Grow the ball</h3>
+<p>Fix one level set of the loss, the ellipse \(\{L=c\}\). Start with a tiny ball at the origin and inflate it. The first moment it touches the ellipse gives the point with the <em>smallest norm</em> among all weights that achieve loss \(c\). That point solves \(\min R(\bw)\) subject to \(L(\bw)\le c\), where \(R\) is the norm. A disk inflates evenly in every direction, so it touches wherever the ellipse happens to come closest in the round sense. For its size, a diamond reaches furthest along the axes, so its corners arrive first unless the ellipse is shaped to meet an edge.</p>
+
+<h3><span class="num">2.2</span>Grow the contours</h3>
+<p>Now fix the ball at radius \(t\) and grow the loss instead. Start at \(\what\), where the loss is smallest, and let the level \(c\) rise. The ellipses swell outward from \(\what\), and the first one to touch the ball touches it at the solution of the constrained problem \eqref{eq:con}: the lowest loss the budget allows.</p>
+
+<p>The two procedures meet at the same point. If \(\wstar\) solves the constrained problem with an active budget, then with \(c=L(\wstar)\) and \(t=R(\wstar)\) the same \(\wstar\) is the smallest-norm point of loss \(c\), and conversely (<span class="nw">Appendix A.1</span>). Whichever way you prefer to imagine it, the answer is the point where the ball and an ellipse <em>first touch</em>.</p>
+
+<figure>
+<img src="figs/fig_contact.svg" alt="Loss ellipses touching the L2 disk and the L1 diamond">
+<figcaption><b>Figure 2.</b> The running example, \(\what=(2.0,0.9)\) (star), with loss contours in grey and the budget \(t=1\). The bold ellipse is the first level set to touch the ball; the dashed balls show the ball growing from the origin toward it. (a) The disk is touched at \(\wstar=(0.89,\,0.45)\): both weights are shrunk, neither is zero. (b) The diamond is touched at its corner \(\wstar=(1,\,0)\): \(w_2\) is exactly zero. Arrows show \(-\nabla L(\wstar)\), the direction the loss would like to move; at the solution the ball blocks it.</figcaption>
+</figure>
+
+<h3><span class="num">2.3</span>The tangency condition</h3>
+<p>"First contact" has a precise meaning. At the solution, the direction of steepest loss decrease, \(-\nabla L(\wstar)\), must point straight out of the ball; otherwise we could slide along the ball's surface and lower the loss. For a smooth ball, "straight out" is the outward normal. For the diamond, a corner has a whole fan of outward directions. Both cases are captured by the <em>normal cone</em> of the ball at \(\wstar\),</p>
+\begin{equation}\label{eq:ncone}
+\N_\B(\wstar)=\{\bg:\ \bg^\top(\bw-\wstar)\le 0\ \text{ for all } \bw\in\B\},
+\end{equation}
+<p>the set of directions that make an obtuse angle with every direction into the ball. The optimality condition for \eqref{eq:con} is</p>
+\begin{equation}\label{eq:tangency}
+-\nabla L(\wstar)\;\in\;\N_\B(\wstar).
+\end{equation}
+<p>In penalized form the same statement reads \(-\nabla L(\wstar)\in\lambda\,\partial R(\wstar)\), where \(\partial R\) is the subdifferential of the penalty: the set of slopes of lines that touch \(R\) from below at \(\wstar\).</p>
+
+<p>For the disk, \(\N_\B(\wstar)\) is the single ray along \(\wstar\) itself, so \(-\nabla L(\wstar)\) must be parallel to \(\wstar\). In the running example this gives \(\wstar=(0.894,\,0.449)\). For the diamond at the corner \(\be_1\) the normal cone is a quarter-plane,</p>
+\begin{equation}\label{eq:corner-cone}
+\N_{\B_1}(t\be_1)=\{\bg:\ g_1\ge |g_2|\},
+\end{equation}
+<p>so the corner is optimal whenever \(-\nabla L\) at the corner has \(|g_2|\le g_1\). In the example, \(-\nabla L(\be_1)=(1.315,\,0.845)\): the condition holds with room to spare, and the corner is the solution.</p>
+
+<!-- ============================== 3 ============================== -->
+<h2 id="sec-3"><span class="num">3</span>Why corners win</h2>
+
+<h3><span class="num">3.1</span>Normal cones</h3>
+<p>Condition \eqref{eq:tangency} explains the asymmetry. On a smooth ball every boundary point has a one-dimensional normal cone. For a sparse point such as \((t,0)\) to be the solution, \(-\nabla L\) has to point in exactly one direction, a coincidence that happens only when \(\what\) and the loss are arranged just so. The diamond's corner, in contrast, has a normal cone with a 90° opening. A whole open set of losses, a positive fraction of all the ways the ellipses could be placed and tilted, sends its first contact to the same corner. Sparsity is not a coincidence for \(\ell_1\); it is the typical outcome over a range of problems. The range is not everything: if \(-\nabla L\) at the corner falls outside the corner's cone, the contact slides onto an edge, where both weights are nonzero. So "the lasso <em>often</em> gives zeros", not "always".</p>
+
+<h3><span class="num">3.2</span>Projection wedges</h3>
+<p>The cleanest case is an isotropic loss, \(\Hm=\Im\), whose contours are circles. Then the constrained solution is the Euclidean projection of \(\what\) onto the ball: the closest point of the ball to \(\what\). Projection onto the disk is radial, \(\wstar=t\,\what/\two{\what}\), so it never changes which coordinates are zero. Projection onto the diamond is soft thresholding with a data-dependent threshold \(\tau\) (Duchi et al., 2008):</p>
+\begin{equation}\label{eq:proj-l1}
+\wstar_j=\sign(\hat w_j)\max(|\hat w_j|-\tau,\,0),\qquad \tau \text{ chosen so that } \textstyle\sum_j\max(|\hat w_j|-\tau,0)=t .
+\end{equation}
+<p>In two dimensions this lands on the corner \(\pm t\be_1\) exactly when \(|\hat w_2|\le|\hat w_1|-t\) (<span class="nw">Appendix A.2</span>). That region is a wedge with a 90° opening, attached to each corner (<span class="nw">Figure 3</span>). Every \(\what\) in a wedge produces a sparse solution, and the wedges cover a large part of the plane outside the ball.</p>
+
+<figure>
+<img src="figs/fig_regions.svg" alt="Projection of several points onto the L2 disk and the L1 diamond">
+<figcaption><b>Figure 3.</b> Isotropic loss (\(\Hm=\Im\)), so the solution is the projection of \(\what\) (stars) onto the ball. (a) Projection onto the disk is radial; the solution is sparse only if \(\what\) already lies on an axis (blue lines, a set of zero area). (b) Projection onto the diamond sends every \(\what\) in a shaded wedge \(|\hat w_2|\le|\hat w_1|-1\) (or the mirror image) to a corner, where one weight is exactly zero. Only points in the unshaded bands land on an edge with both weights nonzero.</figcaption>
+</figure>
+
+<h3><span class="num">3.3</span>Many dimensions</h3>
+<p>In \(d\) dimensions the cross-polytope has \(2d\) vertices and faces of every dimension. A point in the relative interior of a \((k-1)\)-dimensional face has exactly \(k\) nonzero coordinates, with signs fixed by the face. Each face has a full-dimensional normal cone of its own, so solutions on low-dimensional faces, which are sparse, occur for open sets of problems rather than by accident. This is why lasso solutions in high dimension typically have many zeros, and why, when \(d>n\), the lasso solution (when it is unique) has at most \(n\) nonzero weights (Efron et al., 2004; Tibshirani, 2013). Two neighbours of the \(\ell_1\) ball make the same point from the other side. For \(p<1\) the ball is even pointier and solutions are even sparser, but the problem is no longer convex; at the limit \(p\to0\), counting nonzeros ("best subset") is NP-hard in general (Natarajan, 1995). The \(\ell_\infty\) ball has its corners on the diagonals, at \((\pm t,\dots,\pm t)\), so its solutions tend to have many weights with the <em>same magnitude</em>: corners encode whatever structure the penalty is built to favour.</p>
+
+<!-- ============================== 4 ============================== -->
+<h2 id="sec-4"><span class="num">4</span>One dimension: soft thresholding vs shrinkage</h2>
+
+<p>The same story is visible with a single weight. Minimize \(\frac12(w-a)^2\) plus a penalty, where \(a\) is the unpenalized estimate. This is exactly the problem each coordinate faces when the features are orthonormal (\(\Hm=\Im\)), because then \eqref{eq:bowl} separates into a sum over coordinates with \(a=\hat w_j\).</p>
+
+<p><b>Ridge.</b> Setting the derivative of \(\frac12(w-a)^2+\frac\lambda2w^2\) to zero gives</p>
+\begin{equation}\label{eq:shrink}
+w^\star=\frac{a}{1+\lambda}.
+\end{equation}
+<p>Every coefficient is scaled by the same factor. It is never exactly zero unless \(a\) was.</p>
+
+<p><b>Lasso.</b> The penalty \(\lambda|w|\) has no derivative at 0, but it has a subdifferential: \(\partial|w|=\{\sign(w)\}\) for \(w\ne0\) and the whole interval \([-1,1]\) at \(w=0\). The optimality condition \(0\in w^\star-a+\lambda\,\partial|w^\star|\) gives the <em>soft-thresholding</em> operator (<span class="nw">Appendix A.3</span>):</p>
+\begin{equation}\label{eq:soft}
+w^\star=\S_\lambda(a)=\sign(a)\,\max(|a|-\lambda,\,0)=\begin{cases}a-\lambda, & a>\lambda,\\ 0, & |a|\le\lambda,\\ a+\lambda, & a<-\lambda.\end{cases}
+\end{equation}
+<p>Every estimate with \(|a|\le\lambda\) is set to zero, and the rest are moved toward zero by exactly \(\lambda\).</p>
+
+<figure>
+<img src="figs/fig_scalar.svg" alt="Penalties, their slopes, and the thresholding functions">
+<figcaption><b>Figure 4.</b> One weight, \(\lambda=1\). (a) The two penalties. (b) Their slopes: the force pulling \(w\) toward zero. The \(\ell_2\) pull \(\lambda w\) fades to nothing near zero; the \(\ell_1\) pull is a constant \(\lambda\) all the way in, and at \(w=0\) its subdifferential is the whole interval \([-\lambda,\lambda]\), which can cancel any data pull of size up to \(\lambda\). (c) The resulting solutions as a function of the unpenalized estimate \(a\). Ridge scales by \(1/(1+\lambda)\); the lasso zeroes the shaded band \(|a|\le\lambda\) and subtracts \(\lambda\) elsewhere; best subset (\(\ell_0\) penalty \(\lambda\,\mathbf 1[w\ne0]\)) keeps \(a\) unchanged or kills it, with threshold \(\sqrt{2\lambda}\).</figcaption>
+</figure>
+
+<p>Panel (b) is the calculus version of the corner. Near zero the data pull a small weight away from zero with force \(|a-w|\approx|a|\). Under ridge, the opposing force \(\lambda w\) shrinks as \(w\) shrinks, so it can never win completely; it settles at a balance point short of zero. Under the lasso, the opposing force stays at \(\lambda\) however small \(w\) gets, so a weak signal with \(|a|\le\lambda\) is pushed all the way to zero and held there.</p>
+
+<p>For general (non-orthonormal) features the coordinates interact, and these formulas hold only one coordinate at a time. The lasso's optimality conditions are</p>
+\begin{equation}\label{eq:lasso-kkt}
+\tfrac1n\bx_j^\top(\by-\Xm\wstar)=\lambda\,\sign(\wstar_j)\ \text{ if } \wstar_j\ne0,\qquad \Big|\tfrac1n\bx_j^\top(\by-\Xm\wstar)\Big|\le\lambda\ \text{ if } \wstar_j=0 .
+\end{equation}
+<p>A feature stays out of the model as long as its correlation with the current residual is at most \(\lambda\). In particular, \(\wstar=\bzero\) for every \(\lambda\ge\lambda_{\max}=\frac1n\norm{\Xm^\top\by}_\infty\). Ridge has a closed form,</p>
+\begin{equation}\label{eq:ridge}
+\wstar=\big(\tfrac1n\Xm^\top\Xm+\lambda\Im\big)^{-1}\tfrac1n\Xm^\top\by .
+\end{equation}
+<p>With the singular value decomposition \(\Xm=\mathbf U\mathbf D\mathbf V^\top\), the ridge fit is \(\Xm\wstar=\sum_j \frac{d_j^2}{d_j^2+n\lambda}\,\bu_j\bu_j^\top\by\): it shrinks the component of the fit along each principal direction by \(d_j^2/(d_j^2+n\lambda)\). Directions with little variance in the data (small \(d_j\)) are shrunk the most. Ridge shrinks <em>directions</em>; the lasso selects <em>coordinates</em>.</p>
+
+<!-- ============================== 5 ============================== -->
+<h2 id="sec-5"><span class="num">5</span>The Bayesian reading: Laplace and Gaussian priors</h2>
+
+<p>Suppose \(\by\mid\bw\sim\mathcal N(\Xm\bw,\sigma^2\Im)\) and put a prior on the weights. The negative log-posterior is the negative log-likelihood plus the negative log-prior, so the posterior mode (the MAP estimate) is a penalized fit. A Gaussian prior \(w_j\sim\mathcal N(0,\tau^2)\) gives ridge; a Laplace prior \(p(w_j)=\frac{1}{2b}e^{-|w_j|/b}\) gives the lasso:</p>
+\begin{equation}\label{eq:map}
+-\log p(\bw\mid\by)=\frac{1}{2\sigma^2}\two{\by-\Xm\bw}^2+\begin{cases}\frac{1}{2\tau^2}\two{\bw}^2 \\[2pt] \frac1b\one{\bw}\end{cases}+\text{const}
+\quad\Longrightarrow\quad \lambda_{\text{ridge}}=\frac{\sigma^2}{n\tau^2},\quad \lambda_{\text{lasso}}=\frac{\sigma^2}{nb}.
+\end{equation}
+
+<figure>
+<img src="figs/fig_priors.svg" alt="Laplace and Gaussian priors and their negative logs">
+<figcaption><b>Figure 5.</b> (a) Laplace and Gaussian priors with the same variance. The Laplace density has a sharp peak at zero and heavier tails. (b) Their negative logarithms are the penalties: \(|w|/b\) has a kink at zero, \(w^2/2\) is smooth there.</figcaption>
+</figure>
+
+<p>The kink in the Laplace log-density at zero is the corner of the diamond in another language. Two cautions keep the analogy honest. First, the sparsity belongs to the <em>mode</em>: the MAP estimate under a Laplace prior has exact zeros, but the posterior mean does not, and samples from the posterior are never exactly zero (Park &amp; Casella, 2008). If you want posterior draws with exact zeros you need a prior that puts probability mass at zero, such as a spike-and-slab prior. Second, the heavy Laplace tails are why the lasso shrinks large coefficients by the same constant \(\lambda\) as small ones (§9).</p>
+
+<!-- ============================== 6 ============================== -->
+<h2 id="sec-6"><span class="num">6</span>Regularization paths and the bias–variance trade</h2>
+
+<p>Solving for a whole sequence of \(\lambda\) values gives the <em>regularization path</em>. <span class="nw">Figure 6</span> uses a small synthetic regression: \(n=35\) training examples, \(d=10\) standardized features with correlation \(0.6^{|i-j|}\) between features \(i\) and \(j\), only four truly nonzero weights (features 1, 2, 3 and 6), and noise variance \(\sigma^2=9\). The lasso path starts at \(\wstar=\bzero\) for \(\lambda\ge\lambda_{\max}=2.66\) and adds features one at a time as \(\lambda\) decreases. Between the points where the active set changes, lasso paths are piecewise linear in \(\lambda\), which the LARS algorithm exploits to compute the whole path cheaply (Efron et al., 2004). Ridge brings every feature in at once and shrinks them together.</p>
+
+<figure>
+<img src="figs/fig_paths.svg" alt="Lasso and ridge coefficient paths and test error">
+<figcaption><b>Figure 6.</b> Synthetic regression with four true features (coloured) and six null features (grey). (a) Lasso path: coefficients are exactly zero until their turn comes. (b) Ridge path: all coefficients move together and are never exactly zero. (c) Test error on 4,000 fresh examples. Large \(\lambda\): too much bias. Small \(\lambda\): too much variance (least squares reaches 11.2). The best lasso (\(\lambda=0.33\), error 9.62, six nonzero weights) and the best ridge (\(\lambda=0.17\), error 9.84) both sit near the noise floor \(\sigma^2=9\).</figcaption>
+</figure>
+
+<p>Panel (c) is the bias–variance trade-off made concrete, and it is worth stating the direction carefully because it is easy to get backwards. <b>Increasing \(\lambda\) increases bias and decreases variance.</b> A large penalty pulls the weights toward zero whatever the data say: the fit is stable from sample to sample (low variance), but it is systematically wrong (high bias), and it underfits. A small penalty lets the weights follow the training sample closely: little bias, but the fitted weights change a lot from one sample to another (high variance), and it overfits. The test error is smallest in between. In this run, least squares (\(\lambda\to0\)) has test error 11.18, the best lasso reaches 9.62, and the best ridge 9.84; the irreducible noise contributes 9. The selected lasso keeps all four true features but also two null ones (features 7 and 10). That is typical of the \(\lambda\) chosen for prediction: the value that predicts best tends to let in a few false positives, and recovering exactly the true support needs stronger conditions (§9).</p>
+
+<!-- ============================== 7 ============================== -->
+<h2 id="sec-7"><span class="num">7</span>Optimization: why SGD does not give zeros</h2>
+
+<p>The corner is a point of non-differentiability, and how an algorithm treats it decides whether you ever see an exact zero. <em>Subgradient descent</em> replaces the missing derivative by \(\lambda\,\sign(w)\) and takes a step: \(\bw\leftarrow\bw-\eta\,(\nabla L(\bw)+\lambda\,\sign(\bw))\). A weight that should be zero overshoots zero, flips sign, is pushed back, and keeps oscillating with amplitude on the order of \(\eta\lambda\). It is small, but it is not zero.</p>
+
+<p><em>Proximal gradient descent</em> (ISTA) takes a gradient step on the smooth part only and then applies the exact solution of the one-dimensional problem \eqref{eq:soft}:</p>
+\begin{equation}\label{eq:ista}
+\bw\;\leftarrow\;\S_{\eta\lambda}\big(\bw-\eta\nabla L(\bw)\big).
+\end{equation}
+<p>The soft-threshold sets small coordinates exactly to zero, and they stay there as long as condition \eqref{eq:lasso-kkt} holds. ISTA converges for step sizes \(\eta\le1/\ell\), where \(\ell\) is the largest eigenvalue of \(\Hm\), at rate \(O(1/k)\) in objective value; its accelerated version FISTA reaches \(O(1/k^2)\) (Beck &amp; Teboulle, 2009; the iteration goes back to Daubechies, Defrise &amp; De Mol, 2004). Cyclic coordinate descent applies \eqref{eq:soft} one coordinate at a time and is the workhorse of glmnet (Friedman, Hastie &amp; Tibshirani, 2010).</p>
+
+<figure>
+<img src="figs/fig_optim.svg" alt="ISTA and subgradient descent iterates">
+<figcaption><b>Figure 7.</b> The running example in penalized form with \(\lambda=1\), whose solution is \(\wstar=(1.315,\,0)\) (star), and the same step size \(\eta=0.25\) for both methods. (a) Iterates over the contours of \(L(\bw)+\lambda\one{\bw}\). (b) \(|w_2|\) on a log scale. Proximal gradient sets \(w_2\) to exactly zero at step 15 and keeps it there (drawn at the bottom of the axis). Subgradient descent keeps \(|w_2|\) bouncing near the scale \(\eta\lambda\).</figcaption>
+</figure>
+
+<p>This matters in deep learning. Adding \(\lambda\one{\bw}\) to a network's loss and training with SGD or Adam produces many <em>small</em> weights, not zero ones; to get real sparsity you need a proximal step, explicit pruning of small weights, or a structured method built for it. The \(\ell_2\) penalty, by contrast, is easy with SGD: its gradient step \(\bw\leftarrow(1-\eta\lambda)\bw-\eta\nabla L(\bw)\) is the familiar <em>weight decay</em> (Krogh &amp; Hertz, 1992). With adaptive optimizers the two are no longer the same: putting \(\frac\lambda2\two{\bw}^2\) in the loss lets Adam rescale the decay per coordinate, while decoupled weight decay (AdamW) shrinks every weight by the same factor. Loshchilov &amp; Hutter (2019) found the decoupled version generalizes better, and it is now a widely used default.</p>
+
+<!-- ============================== 8 ============================== -->
+<h2 id="sec-8"><span class="num">8</span>Correlated features and the elastic net</h2>
+
+<p>Corners are a gift when a few features matter, and a liability when features are strongly correlated. If two features are nearly copies of each other, the data determine their <em>sum</em> well but their <em>difference</em> poorly. The loss contours become long, thin ellipses stretched along the direction \((1,-1)\), which is also the direction of the diamond's edge in the first quadrant (<span class="nw">Figure 8</span>). Contact then happens along that edge, at a place that tracks the poorly determined difference \(\hat w_1-\hat w_2\). Swap the two unregularized estimates and the lasso solution swaps from \((0.80,\,0.20)\) to \((0.20,\,0.80)\); push the difference further and it jumps all the way to a corner, selecting one feature and dropping the other on little evidence. Ridge, meanwhile, puts nearly equal weight on both, \((0.72,\,0.70)\) or \((0.70,\,0.72)\): it shrinks the poorly determined direction hardest (the SVD view of §4) and keeps the well-determined sum.</p>
+
+<figure>
+<img src="figs/fig_correlated.svg" alt="Correlated features: ridge shares weight, lasso splits it unstably">
+<figcaption><b>Figure 8.</b> Two features with correlation 0.95, so the loss contours (solid and dashed, for two different fits \(\what=(1.55,0.95)\) and \(\what'=(0.95,1.55)\)) are long ellipses parallel to the diamond's edge. Budget \(t=1\). (a) Ridge gives nearly equal weights for both fits. (b) The lasso's solution slides along the edge and follows the difference \(\hat w_1-\hat w_2\), which is exactly the quantity the data pin down worst.</figcaption>
+</figure>
+
+<p>With exactly duplicated features the lasso solution is not unique at all: any split with the same total \(|w_1|+|w_2|\) gives the same loss and penalty. The <em>elastic net</em> (Zou &amp; Hastie, 2005) fixes this by mixing the penalties, \(\lambda\big(\alpha\one{\bw}+\frac{1-\alpha}{2}\two{\bw}^2\big)\). Its ball (<span class="nw">Figure 1a</span>, violet) keeps corners on the axes, so it still selects, while its edges bulge outward; the \(\ell_2\) part makes the objective strictly convex, so the solution is unique and highly correlated features receive similar weights (the "grouping effect").</p>
+
+<!-- ============================== 9 ============================== -->
+<h2 id="sec-9"><span class="num">9</span>Practical notes</h2>
+<ul>
+<li><b>Standardize first.</b> Neither penalty is scale-invariant: measuring a feature in millimetres instead of metres makes its weight 1000 times smaller and its penalty negligible. Put features on a common scale before fitting, and do not penalize the intercept.</li>
+<li><b>Choose \(\lambda\) by cross-validation.</b> A common refinement is the one-standard-error rule: take the largest \(\lambda\) whose cross-validated error is within one standard error of the minimum, trading a little accuracy for a simpler model (Hastie, Tibshirani &amp; Friedman, 2009).</li>
+<li><b>The lasso shrinks big effects too.</b> Every surviving coefficient is moved toward zero by \(\lambda\) (in the orthonormal case), which biases large effects downward. Remedies include refitting least squares on the selected features (the relaxed lasso; Meinshausen, 2007), reweighting the penalty (the adaptive lasso; Zou, 2006), and non-convex penalties that flatten out for large weights, such as SCAD (Fan &amp; Li, 2001) and MCP (Zhang, 2010).</li>
+<li><b>Selection is not the same as prediction.</b> Recovering exactly the true set of features needs conditions on how correlated the irrelevant features are with the relevant ones (the "irrepresentable condition"; Zhao &amp; Yu, 2006). With correlated features, treat the selected set as one plausible model, and check its stability across bootstrap samples before interpreting it.</li>
+<li><b>Ridge helps conditioning.</b> \(\frac1n\Xm^\top\Xm+\lambda\Im\) is invertible for every \(\lambda>0\), so ridge has a unique, stable solution even when \(d>n\) or features are collinear.</li>
+<li><b>Which one?</b> Lasso when you believe few features matter or need an interpretable, sparse model; ridge when many small effects matter or features are correlated and you only need prediction; elastic net when you want selection that is stable under correlation.</li>
+</ul>
+
+<!-- ============================== 10 ============================== -->
+<h2 id="sec-10"><span class="num">10</span>Interview card</h2>
+
+<div class="box">
+<span class="lab">Sixty-second answer</span>
+<p>Both penalties fight overfitting by trading a little bias for less variance. Ridge adds \(\frac\lambda2\sum w_j^2\) and shrinks all weights smoothly; the lasso adds \(\lambda\sum|w_j|\) and sets many weights exactly to zero, so it also performs feature selection. Geometrically, the penalized problem is equivalent to minimizing the loss inside a ball, a disk for \(\ell_2\) and a diamond with corners on the axes for \(\ell_1\). The solution is where the loss contours first touch the ball, or equivalently where a growing ball first touches a contour. A corner is the first point of contact for a whole range of contour shapes, so lasso solutions often lie on an axis. In one dimension this becomes soft thresholding: estimates smaller than \(\lambda\) go to exactly zero, while ridge only scales them by \(1/(1+\lambda)\). Probabilistically, ridge is MAP under a Gaussian prior and the lasso under a Laplace prior.</p>
+</div>
+
+<div class="qa">
+<p class="q">Why does L1 give exact zeros but L2 does not?</p>
+<p>The \(\ell_1\) ball has corners on the axes, whose normal cones are wide, so first contact lands on a corner for an open range of problems. Equivalently, the slope of \(|w|\) stays \(\lambda\) all the way to zero and the subdifferential \([-\lambda,\lambda]\) at zero can absorb a data pull of size up to \(\lambda\). The slope of \(w^2\) vanishes at zero, so it can only shrink.</p>
+<p class="q">What happens to bias and variance as \(\lambda\) grows?</p>
+<p>Bias goes up and variance goes down. Too large a \(\lambda\) underfits (high bias: train and test error both high); too small a \(\lambda\) overfits (high variance: low train error, high test error).</p>
+<p class="q">How do you optimize the lasso? Can you just use SGD?</p>
+<p>Coordinate descent with soft thresholding (glmnet), proximal gradient (ISTA/FISTA) or LARS for the whole path. Plain (sub)gradient descent does not produce exact zeros; weights hover near zero at the scale of step size times \(\lambda\).</p>
+<p class="q">What does the lasso do with two highly correlated features?</p>
+<p>It tends to pick one somewhat arbitrarily, and the choice can flip between samples; with exact duplicates the solution is not unique. Ridge splits the weight evenly. The elastic net keeps selection but groups correlated features and is unique.</p>
+<p class="q">Is L2 regularization the same as weight decay?</p>
+<p>Under plain SGD, yes: the gradient of \(\frac\lambda2\two{\bw}^2\) gives the update \(\bw\leftarrow(1-\eta\lambda)\bw-\ldots\). Under Adam, no: an \(\ell_2\) term in the loss is rescaled by the adaptive denominators, whereas AdamW decays every weight by the same factor.</p>
+<p class="q">What priors correspond to the two penalties? Is the Bayesian lasso sparse?</p>
+<p>Gaussian for ridge, Laplace for the lasso, with \(\lambda\) set by the noise-to-prior-scale ratio \eqref{eq:map}. Only the MAP estimate is sparse; the posterior mean and posterior samples are not.</p>
+<p class="q">When \(d>n\), how many features can the lasso select?</p>
+<p>When the solution is unique (for example, features in general position), at most \(n\).</p>
+<p class="q">Why must features be standardized?</p>
+<p>The penalty depends on each weight's numerical size, which depends on the feature's units. Without standardization, the penalty is arbitrary across features.</p>
+</div>
+
+<!-- ============================== APPENDIX ============================== -->
+<div class="appx">
+<h2 id="sec-a"><span class="num">A</span>Derivations</h2>
+
+<h4>A.1 &nbsp;The two growth pictures give the same point</h4>
+<p>Let \(L\) be convex with minimizer \(\what\), let \(R\) be a norm, and let \(\wstar\) solve \(\min L\) subject to \(R(\bw)\le t\), with \(t\lt R(\what)\) so that the budget is active: \(R(\wstar)=t\) and \(c:=L(\wstar)>L(\what)\). Claim: \(\wstar\) also solves \(\min R(\bw)\) subject to \(L(\bw)\le c\). Suppose not: some \(\bv\) has \(L(\bv)\le c\) and \(R(\bv)\lt t\). For \(\theta\in(0,1)\) let \(\bv_\theta=(1-\theta)\bv+\theta\what\). By convexity \(L(\bv_\theta)\le(1-\theta)c+\theta L(\what)\lt c\), and for \(\theta\) small enough \(R(\bv_\theta)\lt t\) by continuity. So \(\bv_\theta\) is feasible for the budget problem with loss below \(c=L(\wstar)\), a contradiction. The converse direction is symmetric.</p>
+
+<h4>A.2 &nbsp;The projection wedge in two dimensions</h4>
+<p>For \(\Hm=\Im\) and \(\one{\what}>t\), \eqref{eq:proj-l1} keeps only coordinate 1 when \(\tau\ge|\hat w_2|\). With one surviving coordinate the budget condition reads \(|\hat w_1|-\tau=t\), so \(\tau=|\hat w_1|-t\), and the condition \(\tau\ge|\hat w_2|\) becomes \(|\hat w_2|\le|\hat w_1|-t\). The boundary lines \(|\hat w_2|=|\hat w_1|-t\) leave the corner \((t,0)\) at \(\pm45^\circ\): the wedge has a right angle, matching the normal cone \eqref{eq:corner-cone}. Indeed, for an isotropic loss \(-\nabla L(\wstar)=\what-\wstar\), so the wedge is just the corner plus its normal cone.</p>
+
+<h4>A.3 &nbsp;Soft thresholding</h4>
+<p>Minimize \(f(w)=\frac12(w-a)^2+\lambda|w|\). The function is convex, so \(w^\star\) is optimal iff \(0\in\partial f(w^\star)=w^\star-a+\lambda\,\partial|w^\star|\). If \(w^\star>0\): \(w^\star=a-\lambda\), consistent iff \(a>\lambda\). If \(w^\star<0\): \(w^\star=a+\lambda\), consistent iff \(a<-\lambda\). If \(w^\star=0\): need \(a\in\lambda[-1,1]\), i.e. \(|a|\le\lambda\). These three cases are \eqref{eq:soft}. For the \(\ell_0\) penalty \(\lambda\mathbf 1[w\ne0]\), the only candidates are \(w=a\) (cost \(\lambda\)) and \(w=0\) (cost \(a^2/2\)), giving the hard threshold \(|a|>\sqrt{2\lambda}\).</p>
+
+<h4>A.4 &nbsp;Orthonormal design</h4>
+<p>If \(\frac1n\Xm^\top\Xm=\Im\), then \(\frac1{2n}\two{\by-\Xm\bw}^2=\frac12\two{\bw-\what}^2+\text{const}\) with \(\what=\frac1n\Xm^\top\by\). The objective separates across coordinates, so the lasso solution is \(\wstar_j=\S_\lambda(\hat w_j)\) and the ridge solution is \(\wstar_j=\hat w_j/(1+\lambda)\). For correlated features neither formula holds globally; coordinate descent applies the soft threshold to one coordinate at a time, using the partial residual.</p>
+
+<h4>A.5 &nbsp;Ridge in the singular basis</h4>
+<p>With \(\Xm=\mathbf U\mathbf D\mathbf V^\top\), \(\frac1n\Xm^\top\Xm+\lambda\Im=\mathbf V\big(\tfrac1n\mathbf D^2+\lambda\Im\big)\mathbf V^\top\), so \(\wstar=\mathbf V\,\diag\!\big(\tfrac{d_j}{d_j^2+n\lambda}\big)\mathbf U^\top\by\) and \(\Xm\wstar=\mathbf U\,\diag\!\big(\tfrac{d_j^2}{d_j^2+n\lambda}\big)\mathbf U^\top\by\). The trace of this smoother, \(\sum_j d_j^2/(d_j^2+n\lambda)\), is ridge's effective number of parameters.</p>
+</div>
+
+<h2 id="sec-b"><span class="num">B</span>Notation</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Symbol</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>\(\bw\in\R^d\), \(\wstar\)</td><td>weights; the regularized solution</td></tr>
+<tr><td>\(\what\)</td><td>unregularized minimizer of the loss</td></tr>
+<tr><td>\(L(\bw)=\frac1{2n}\two{\by-\Xm\bw}^2\)</td><td>squared-error loss (any convex loss gives the same geometry)</td></tr>
+<tr><td>\(\Hm=\frac1n\Xm^\top\Xm\)</td><td>Hessian of the loss; shapes its elliptical contours</td></tr>
+<tr><td>\(\one{\bw}=\sum_j|w_j|\), \(\two{\bw}\)</td><td>\(\ell_1\) and \(\ell_2\) norms</td></tr>
+<tr><td>\(\lambda\), \(t\)</td><td>penalty strength; budget (ball radius) in constrained form</td></tr>
+<tr><td>\(\B_p(t)\)</td><td>\(\ell_p\) ball of radius \(t\)</td></tr>
+<tr><td>\(\N_\B(\bw)\)</td><td>normal cone of the ball at \(\bw\)</td></tr>
+<tr><td>\(\S_\lambda(a)=\sign(a)\max(|a|-\lambda,0)\)</td><td>soft-thresholding operator</td></tr>
+<tr><td>\(\lambda_{\max}=\frac1n\norm{\Xm^\top\by}_\infty\)</td><td>smallest \(\lambda\) at which the lasso solution is \(\bzero\)</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="sec-refs">References</h2>
+<div class="refs">
+<p>Beck, A., &amp; Teboulle, M. (2009). A fast iterative shrinkage-thresholding algorithm for linear inverse problems. <i>SIAM Journal on Imaging Sciences</i>, 2(1), 183–202.</p>
+<p>Daubechies, I., Defrise, M., &amp; De Mol, C. (2004). An iterative thresholding algorithm for linear inverse problems with a sparsity constraint. <i>Communications on Pure and Applied Mathematics</i>, 57(11), 1413–1457.</p>
+<p>Duchi, J., Shalev-Shwartz, S., Singer, Y., &amp; Chandra, T. (2008). Efficient projections onto the \(\ell_1\)-ball for learning in high dimensions. <i>Proceedings of ICML</i>.</p>
+<p>Efron, B., Hastie, T., Johnstone, I., &amp; Tibshirani, R. (2004). Least angle regression. <i>The Annals of Statistics</i>, 32(2), 407–499.</p>
+<p>Fan, J., &amp; Li, R. (2001). Variable selection via nonconcave penalized likelihood and its oracle properties. <i>Journal of the American Statistical Association</i>, 96(456), 1348–1360.</p>
+<p>Friedman, J., Hastie, T., &amp; Tibshirani, R. (2010). Regularization paths for generalized linear models via coordinate descent. <i>Journal of Statistical Software</i>, 33(1), 1–22.</p>
+<p>Hastie, T., Tibshirani, R., &amp; Friedman, J. (2009). <i>The Elements of Statistical Learning</i> (2nd ed.). Springer. (§3.4, shrinkage methods.)</p>
+<p>Hastie, T., Tibshirani, R., &amp; Wainwright, M. (2015). <i>Statistical Learning with Sparsity: The Lasso and Generalizations</i>. CRC Press.</p>
+<p>Hoerl, A. E., &amp; Kennard, R. W. (1970). Ridge regression: biased estimation for nonorthogonal problems. <i>Technometrics</i>, 12(1), 55–67.</p>
+<p>Krogh, A., &amp; Hertz, J. A. (1992). A simple weight decay can improve generalization. <i>Advances in Neural Information Processing Systems 4</i>.</p>
+<p>Loshchilov, I., &amp; Hutter, F. (2019). Decoupled weight decay regularization. <i>Proceedings of ICLR</i>.</p>
+<p>Meinshausen, N. (2007). Relaxed lasso. <i>Computational Statistics &amp; Data Analysis</i>, 52(1), 374–393.</p>
+<p>Natarajan, B. K. (1995). Sparse approximate solutions to linear systems. <i>SIAM Journal on Computing</i>, 24(2), 227–234.</p>
+<p>Park, T., &amp; Casella, G. (2008). The Bayesian lasso. <i>Journal of the American Statistical Association</i>, 103(482), 681–686.</p>
+<p>Tibshirani, R. (1996). Regression shrinkage and selection via the lasso. <i>Journal of the Royal Statistical Society: Series B</i>, 58(1), 267–288.</p>
+<p>Tibshirani, R. J. (2013). The lasso problem and uniqueness. <i>Electronic Journal of Statistics</i>, 7, 1456–1490.</p>
+<p>Zhang, C.-H. (2010). Nearly unbiased variable selection under minimax concave penalty. <i>The Annals of Statistics</i>, 38(2), 894–942.</p>
+<p>Zhao, P., &amp; Yu, B. (2006). On model selection consistency of lasso. <i>Journal of Machine Learning Research</i>, 7, 2541–2563.</p>
+<p>Zou, H. (2006). The adaptive lasso and its oracle properties. <i>Journal of the American Statistical Association</i>, 101(476), 1418–1429.</p>
+<p>Zou, H., &amp; Hastie, T. (2005). Regularization and variable selection via the elastic net. <i>Journal of the Royal Statistical Society: Series B</i>, 67(2), 301–320.</p>
+</div>
+
+<p class="small" style="margin-top:1.5em; color:#666">Style note: these notes follow the spirit of course notes such as Stanford's CS231n. The text, derivations, figures and experiments were written and generated for these notes.</p>
+
+
+        </article>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Sajad Abavisani. All rights reserved.</p>
+    </footer>
+
+    <script src="/scripts/navigation.js?v=2.3" defer></script>
+</body>
+</html>
