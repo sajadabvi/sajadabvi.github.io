@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Why Cross-Entropy? A Geometric Tour of Loss Functions. Lecture notes on cross-entropy, squared error, and the losses in between.">
+    <title>Why Cross-Entropy? A Geometric Tour of Loss Functions - Sajad Abavisani</title>
+    <link rel="stylesheet" href="/styles/custom.css">
+<script>
+window.MathJax = {
+  tex: {
+    tags: 'ams',
+    macros: {
+      R: '\\mathbb{R}', E: '\\mathbb{E}', KL: '\\mathrm{KL}', softmax: '\\operatorname{softmax}',
+      LSE: '\\operatorname{LSE}', diag: '\\operatorname{diag}', one: '\\mathbf{1}',
+      e: '\\mathbf{e}', bq: '\\mathbf{q}', bp: '\\mathbf{p}', bz: '\\mathbf{z}', bx: '\\mathbf{x}',
+      bw: '\\mathbf{w}', bv: '\\mathbf{v}', bt: '\\mathbf{t}', Simp: '\\Delta^{K-1}',
+      softplus: '\\operatorname{softplus}', sign: '\\operatorname{sign}'
+    }
+  },
+  svg: { fontCache: 'global' },
+  startup: {
+    pageReady: () => MathJax.startup.defaultPageReady().then(() => { document.body.setAttribute('data-mathjax', 'done'); })
+  }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" defer></script>
+
+<style>
+html { scroll-padding-top: 5.5rem; }  /* keep anchor targets (incl. MathJax equation refs) clear of the sticky header */
+.notes { --ink: #1e293b; --ink2: #64748b; --rule: #cbd5e1; --blue: #257de0; --orange: #f47230; --tint: #f4f7fb; --tint2: #fbf6f2;
+  max-width: 780px; margin: 0 auto; color: var(--ink); font-family: Charter, "Iowan Old Style", Georgia, serif;
+  font-size: 1.08rem; line-height: 1.65; }
+.notes .crumb { font-family: inherit; font-size: 0.95rem; margin-bottom: 1.5rem; }
+.notes .crumb a { color: #3b82f6; text-decoration: none; }
+.notes p { margin: 0 0 0.9em 0; color: var(--ink); line-height: 1.65; }
+.notes a { color: #2563eb; text-decoration: none; }
+.notes a:hover { text-decoration: underline; }
+.notes h1, .notes h2, .notes h3, .notes h4 { color: var(--ink); font-family: inherit; font-weight: bold; border: none; padding: 0; scroll-margin-top: 5rem; }
+.notes h2 { font-size: 1.55rem; margin: 2.2em 0 0.6em; line-height: 1.25; }
+.notes h3 { font-size: 1.2rem; margin: 1.6em 0 0.45em; }
+.notes h4 { font-size: 1.05rem; margin: 1.2em 0 0.3em; font-style: italic; font-weight: normal; }
+.notes h2 .num, .notes h3 .num { color: var(--ink2); margin-right: 0.45em; font-weight: normal; }
+.notes .title { margin: 0 0 1.2em; }
+.notes .title h1 { font-size: 2.3rem; line-height: 1.15; margin: 0 0 0.35em; letter-spacing: -0.01em; }
+.notes .title .sub { font-size: 1.2rem; color: var(--ink2); font-style: italic; margin-bottom: 0.9em; line-height: 1.4; }
+.notes .title .meta { font-size: 0.95rem; color: var(--ink2); border-top: 1px solid var(--rule); padding-top: 0.6em; }
+.notes .title .meta a.pdf { font-weight: 600; }
+.notes .video { position: relative; aspect-ratio: 16 / 9; margin: 1.2em 0 1.4em; background: #0f172a; border-radius: 6px; overflow: hidden; }
+.notes .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.notes .lede { font-size: 1.12rem; margin: 1.2em 0 1em; }
+.notes .box { border-left: 3px solid var(--blue); background: var(--tint); padding: 0.75em 1em 0.4em; margin: 1.1em 0 1.3em; border-radius: 0 4px 4px 0; }
+.notes .box.warn { border-left-color: var(--orange); background: var(--tint2); }
+.notes .box.plain { border-left-color: #94a3b8; background: #f6f7f9; }
+.notes .box .lab { font-variant: small-caps; letter-spacing: 0.04em; font-weight: bold; color: var(--ink2); display: block; margin-bottom: 0.25em; }
+.notes .box p:last-child { margin-bottom: 0.4em; }
+.notes figure { margin: 1.6em 0 1.7em; text-align: center; }
+.notes figure img { max-width: 100%; height: auto; background: #fff; }
+.notes figure img:hover { transform: none; box-shadow: none; }
+.notes figcaption { text-align: left; font-size: 0.93rem; line-height: 1.5; margin-top: 0.6em; color: #334155; }
+.notes .tablewrap, .notes mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+.notes mjx-container[display="true"] { margin: 0.9em 0 !important; padding: 0.1em 0; }
+.notes table { border-collapse: collapse; margin: 1em auto 1.3em; font-size: 0.95rem; }
+.notes caption { caption-side: top; text-align: left; font-size: 0.93rem; margin-bottom: 0.5em; color: #334155; }
+.notes th, .notes td { padding: 0.35em 0.75em; text-align: left; vertical-align: top; }
+.notes thead th { border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--ink); font-weight: bold; }
+.notes tbody tr:last-child td { border-bottom: 1.5px solid var(--ink); }
+.notes .toc { columns: 2; column-gap: 2.2em; font-size: 0.98rem; margin: 0.4em 0 1.4em; }
+.notes .toc div { break-inside: avoid; margin-bottom: 0.25em; }
+.notes .toc .s { padding-left: 1.3em; color: #475569; font-size: 0.92rem; }
+.notes ol, .notes ul { margin: 0.3em 0 0.9em 1.4em; padding: 0; color: var(--ink); }
+.notes ol { list-style: decimal; } .notes ul { list-style: disc; }
+.notes li { margin-bottom: 0.35em; line-height: 1.6; color: var(--ink); }
+.notes .nw { white-space: nowrap; }
+.notes .small { font-size: 0.92rem; }
+.notes code { font-size: 0.9em; background: #f1f5f9; padding: 0.05em 0.3em; border-radius: 3px; }
+.notes .refs p { text-indent: -1.4em; padding-left: 1.4em; font-size: 0.93rem; margin-bottom: 0.45em; }
+.notes .qa .q { font-weight: bold; margin-top: 0.9em; margin-bottom: 0.3em; }
+.notes .cols { display: flex; gap: 1.2em; }
+.notes .cols > div { flex: 1; min-width: 0; }
+.notes hr.light { border: none; border-top: 1px solid var(--rule); margin: 1.5em 0; }
+@media (max-width: 700px) {
+  .notes { font-size: 1rem; }
+  .notes .title h1 { font-size: 1.8rem; }
+  .notes .toc { columns: 1; }
+  .notes .cols { flex-direction: column; gap: 0; }
+  .notes figure img { width: 100% !important; }
+}
+</style>
+
+</head>
+<body>
+    <a href="#main" class="skip-link">Skip to main content</a>
+
+    <header>
+        <nav>
+            <a href="/" class="site-title">Sajad Abavisani</a>
+
+            <button class="hamburger" aria-expanded="false" aria-label="Open menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/projects/">Projects</a>
+                <a href="/resume/">Resume</a>
+                <a href="/blog/">Blog</a>
+                <a href="/contact/">Contact</a>
+                <a href="/photography/">Photography</a>
+            </div>
+        </nav>
+    </header>
+
+    <main id="main">
+        <article class="notes">
+            <div class="crumb"><a href="/blog/">&larr; All posts</a></div>
+
+
+<!-- ============================== TITLE ============================== -->
+<div class="title">
+  <h1>Why Cross-Entropy?<br>A Geometric Tour of Loss Functions</h1>
+  <div class="sub">Lecture notes on cross-entropy, squared error, and the losses in between: what each one assumes, what it measures, and what its gradient does.</div>
+  <div class="meta">Sajad Abavisani · Lecture notes · December 2026 · <a class="pdf" href="Why_Cross-Entropy_lecture_notes.pdf">Download the PDF (20 pages)</a> · <a class="pdf" href="https://youtu.be/MYZH3Em65Uk">Watch the video</a></div>
+<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/MYZH3Em65Uk" title="Why Cross-Entropy? (video)" loading="lazy" allowfullscreen allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+</div>
+
+<p class="lede">A loss function is a modeling decision disguised as a formula. It encodes a belief about how the data were generated, it fixes what quantity the trained model estimates, and through its gradient it decides which training examples the optimizer listens to. These notes take the most common interview question about losses — <em>why do we train classifiers with cross-entropy instead of mean squared error?</em> — and answer it four ways: probabilistically, information-theoretically, through gradients, and geometrically. Along the way we meet the rest of the family: hinge, exponential, focal, Huber, quantile, and the contrastive losses behind modern retrieval and recommendation.</p>
+
+<div class="box">
+<span class="lab">The answer in fifteen seconds</span>
+<p>Cross-entropy is the negative log-likelihood of a categorical (or Bernoulli) model, so minimizing it is maximum-likelihood estimation of class probabilities. With a softmax output its gradient with respect to the logits is simply \(\bq-\e_y\), which stays large exactly when the model is confidently wrong, and it is convex in the logits. Squared error on probabilities assumes Gaussian noise on 0/1 labels, its gradient through the sigmoid or softmax vanishes when the model is confidently wrong, and it makes even logistic regression non-convex.</p>
+</div>
+
+<h3 style="margin-top:1.3em">Contents</h3>
+<div class="toc">
+<div><a href="#sec-1">1 &nbsp;Setup: the three spaces a loss lives in</a></div>
+<div><a href="#sec-2">2 &nbsp;Every standard loss is a likelihood</a></div>
+<div><a href="#sec-3">3 &nbsp;Cross-entropy from first principles</a></div>
+<div class="s">3.1 Entropy, cross-entropy, KL · 3.2 Softmax and its gradient · 3.3 Convexity · 3.4 Numerics</div>
+<div><a href="#sec-4">4 &nbsp;Why not squared error? Four arguments</a></div>
+<div class="s">4.1 Wrong noise model · 4.2 Vanishing gradients · 4.3 Non-convexity · 4.4 Bounded penalty · 4.5 Dynamics · 4.6 The honest counterpoint</div>
+<div><a href="#sec-5">5 &nbsp;Geometry I: the margin picture</a></div>
+<div><a href="#sec-6">6 &nbsp;Geometry II: the probability simplex</a></div>
+<div><a href="#sec-7">7 &nbsp;Geometry III: logit space</a></div>
+<div><a href="#sec-8">8 &nbsp;Proper scoring rules, Bregman divergences, calibration</a></div>
+<div><a href="#sec-9">9 &nbsp;A field guide to other losses</a></div>
+<div class="s">9.1 Regression · 9.2 Classification variants · 9.3 Ranking and retrieval</div>
+<div><a href="#sec-10">10 Practical notes</a></div>
+<div><a href="#sec-11">11 Interview card</a></div>
+<div><a href="#sec-a">A &nbsp;Derivations</a> · <a href="#sec-b">B &nbsp;Notation</a> · <a href="#sec-refs">References</a></div>
+</div>
+
+<!-- ============================== 1 ============================== -->
+<h2 id="sec-1"><span class="num">1</span>Setup: the three spaces a loss lives in</h2>
+
+<p>We have training pairs \((\bx_i, y_i)\), \(i=1,\dots,N\), with labels \(y_i\in\{1,\dots,K\}\). A model with parameters \(\theta\) produces a vector of real-valued <em>scores</em> or <em>logits</em> \(\bz = f_\theta(\bx)\in\R^K\). A probabilistic classifier turns scores into a distribution over classes with the softmax,</p>
+\begin{equation}\label{eq:softmax}
+q_k \;=\; \softmax(\bz)_k \;=\; \frac{e^{z_k}}{\sum_{j=1}^{K} e^{z_j}}, \qquad k=1,\dots,K,
+\end{equation}
+<p>and training minimizes the empirical risk \(L(\theta)=\frac1N\sum_i \ell\big(f_\theta(\bx_i), y_i\big)\), usually plus a regularizer. It pays to keep three spaces distinct, because a loss can be pleasant in one and hostile in another:</p>
+<ol>
+<li><b>Parameter space</b> \(\theta\in\R^P\): where gradient descent actually walks.</li>
+<li><b>Score (logit) space</b> \(\bz\in\R^K\): unbounded, and the softmax is invariant to adding a constant to every score, \(\softmax(\bz + c\one)=\softmax(\bz)\), so only \(K-1\) directions matter.</li>
+<li><b>Probability space</b>, the simplex \(\Simp=\{\bq\in\R^K:\ q_k\ge 0,\ \sum_k q_k = 1\}\). For \(K=3\) it is a triangle whose corners are the one-hot vectors \(\e_1,\e_2,\e_3\). The label \(y\) is a corner, \(\e_y\).</li>
+</ol>
+<p>The chain \(\theta \mapsto \bz \mapsto \bq \mapsto \ell\) is where everything happens. <span class="nw">Figure 1</span> shows the middle map. The softmax squeezes the infinite logit plane into the open triangle, and it does so very unevenly: a unit step in \(\bz\) moves \(\bq\) a lot near the center and almost not at all near the edges and corners. Any loss defined on \(\bq\) inherits this compression in its gradient with respect to \(\bz\), unless, like cross-entropy's logarithm, it stretches the boundary by the same amount. That single fact is most of the story of <span class="nw">Section 4</span>.</p>
+
+<figure>
+<img style="width:94%" src="figs/fig_spaces.svg" alt="Logit plane grid and its image on the probability simplex">
+<figcaption><b>Figure 1.</b> The softmax map for \(K=3\), with \(z_3\) fixed at 0 (legitimate because of shift invariance). (a) A grid of unit squares in logit space. (b) The image of that grid on the simplex. Points A–D correspond. Equal-sized cells near the corners collapse into thin slivers: once one logit dominates, further changes in the logits barely move the probabilities.</figcaption>
+</figure>
+
+<!-- ============================== 2 ============================== -->
+<h2 id="sec-2"><span class="num">2</span>Every standard loss is a likelihood</h2>
+
+<p>The cleanest way to choose a loss is to write down a probabilistic model of the label given the input, \(p_\theta(y\mid\bx)\), and maximize the likelihood of the training data. Taking logs and flipping the sign turns this into minimizing a sum of per-example losses:</p>
+\begin{equation}\label{eq:mle}
+\hat\theta \;=\; \arg\max_\theta \prod_{i=1}^N p_\theta(y_i\mid\bx_i) \;=\; \arg\min_\theta \sum_{i=1}^N \underbrace{-\log p_\theta(y_i\mid\bx_i)}_{\ell(\theta;\,\bx_i,\,y_i)} .
+\end{equation}
+<p>Each familiar loss is this recipe applied to a particular noise model:</p>
+<ul>
+<li><b>Gaussian noise</b>, \(y\mid\bx \sim \mathcal N(\hat y, \sigma^2)\): \(-\log p = \frac{(y-\hat y)^2}{2\sigma^2} + \text{const}\). Squared error. The minimizer of its expected value is the conditional <em>mean</em>.</li>
+<li><b>Laplace noise</b>: \(-\log p = \frac{|y-\hat y|}{b}+\text{const}\). Absolute error, whose minimizer is the conditional <em>median</em>.</li>
+<li><b>Categorical label</b>, \(p(y\mid\bx)=q_y\): \(-\log p = -\log q_y\). Cross-entropy with a one-hot target.</li>
+<li><b>Bernoulli label</b>, \(y\in\{0,1\}\), \(p(y{=}1\mid\bx)=q\): \(-\log p = -y\log q-(1-y)\log(1-q)\). Binary cross-entropy, also called log loss.</li>
+<li><b>Poisson counts</b> with mean \(\mu\): \(-\log p = \mu - y\log\mu + \log y!\). Poisson deviance.</li>
+</ul>
+
+<div class="tablewrap"><table>
+<caption><b>Table 1.</b> Noise model, loss, canonical link, and what the optimum estimates.</caption>
+<thead><tr><th>Label model</th><th>Loss \(-\log p\)</th><th>Canonical link (output layer)</th><th>Minimizer estimates</th></tr></thead>
+<tbody>
+<tr><td>Gaussian</td><td>\(\frac12(y-\hat y)^2\)</td><td>identity, \(\hat y = z\)</td><td>\(\E[y\mid\bx]\)</td></tr>
+<tr><td>Laplace</td><td>\(|y-\hat y|\)</td><td>identity</td><td>median of \(y\mid\bx\)</td></tr>
+<tr><td>Bernoulli</td><td>\(-y\log q-(1-y)\log(1-q)\)</td><td>sigmoid, \(q=\sigma(z)\)</td><td>\(P(y{=}1\mid\bx)\)</td></tr>
+<tr><td>Categorical</td><td>\(-\log q_y\)</td><td>softmax</td><td>\(P(y{=}k\mid\bx)\) for all \(k\)</td></tr>
+<tr><td>Poisson</td><td>\(\mu - y\log\mu\)</td><td>exponential, \(\mu=e^{z}\)</td><td>\(\E[y\mid\bx]\) for counts</td></tr>
+</tbody>
+</table></div>
+
+<p>A remarkable regularity hides in this table. For every exponential-family model paired with its <em>canonical link</em>, the gradient of the negative log-likelihood with respect to the score is the same expression,</p>
+\begin{equation}\label{eq:glm}
+\frac{\partial \ell}{\partial z} \;=\; \mu(z) - y ,
+\end{equation}
+<p>predicted mean minus observed target: \(\hat y - y\) for the Gaussian, \(\sigma(z)-y\) for the Bernoulli, \(e^{z}-y\) for the Poisson, and \(\bq-\e_y\) for the categorical (McCullagh &amp; Nelder, 1989). When people say "the softmax and cross-entropy go together", this is the precise content: they are a matched pair, and the output nonlinearity's derivative cancels against the derivative of the log. Squared error with a sigmoid output is a <em>mismatched</em> pair, and <span class="nw">Section 4</span> shows what the mismatch costs.</p>
+
+<div class="box">
+<span class="lab">Key idea</span>
+<p>Choosing a loss means choosing a noise model. Squared error on a 0/1 label says the label is a probability plus Gaussian noise of constant variance. But a binary label is Bernoulli: it can only be 0 or 1, and its variance is \(q(1-q)\), which changes with \(q\). Cross-entropy is the likelihood that actually matches how labels are generated.</p>
+</div>
+
+<!-- ============================== 3 ============================== -->
+<h2 id="sec-3"><span class="num">3</span>Cross-entropy from first principles</h2>
+
+<h3><span class="num">3.1</span>Entropy, cross-entropy, and KL divergence</h3>
+<p>Let \(\bp\) be a distribution over \(K\) outcomes. Its <em>entropy</em> \(H(\bp)=-\sum_k p_k\log p_k\) is the average number of nats (or bits, with \(\log_2\)) an optimal code needs per outcome drawn from \(\bp\). If we instead use a code that is optimal for a different distribution \(\bq\), assigning \(-\log q_k\) nats to outcome \(k\), the average length is the <em>cross-entropy</em></p>
+\begin{equation}\label{eq:ce-def}
+H(\bp,\bq) \;=\; -\sum_{k=1}^K p_k\log q_k \;=\; H(\bp) + \KL(\bp\,\|\,\bq),\qquad \KL(\bp\,\|\,\bq)=\sum_k p_k\log\frac{p_k}{q_k}\;\ge 0 .
+\end{equation}
+<p>The excess over the optimum, \(\KL(\bp\|\bq)\), is zero exactly when \(\bq=\bp\) (Gibbs' inequality; Cover &amp; Thomas, 2006). For a single training example the "true" distribution is the one-hot label, \(\bp=\e_y\). Its entropy is zero, so</p>
+\begin{equation}\label{eq:ce-onehot}
+H(\e_y,\bq) \;=\; \KL(\e_y\,\|\,\bq) \;=\; -\log q_y .
+\end{equation}
+<p>Three readings of the same number: the negative log-likelihood of the label, the extra code length paid for believing \(\bq\), and the KL divergence from the label to the prediction. Averaged over a dataset, minimizing cross-entropy minimizes \(\KL(\hat p_{\text{data}}\,\|\,q_\theta)\) up to a constant. That is maximum likelihood again.</p>
+
+<h3><span class="num">3.2</span>Softmax cross-entropy and its gradient</h3>
+<p>Substituting the softmax \eqref{eq:softmax} into \(-\log q_y\) gives a form that never computes a probability explicitly:</p>
+\begin{equation}\label{eq:sce}
+\ell(\bz, y) \;=\; -z_y + \LSE(\bz), \qquad \LSE(\bz) = \log\sum_{j=1}^K e^{z_j}.
+\end{equation}
+<p>Since \(\partial\LSE/\partial z_k = q_k\), the gradient is (derivation in <span class="nw">Appendix A</span>)</p>
+\begin{equation}\label{eq:grad}
+\nabla_{\bz}\,\ell \;=\; \bq - \e_y, \qquad\text{i.e.}\qquad \frac{\partial \ell}{\partial z_k} = q_k - \mathbf 1[k=y].
+\end{equation}
+<p>Read it as a mass-balancing rule. The true class's logit is pushed up with force \(1-q_y\), the probability it is still missing. Every other logit is pushed down with force \(q_k\), the probability it wrongly holds. The forces sum to zero, consistent with shift invariance. The gradient's size is controlled by how wrong the prediction is: when \(q_y\to 0\), \(\|\nabla_{\bz}\ell\|=\|\bq-\e_y\|\) lies between 1 and \(\sqrt2\) (it equals \(\sqrt2\) when the wrong mass sits on a single class), so it never vanishes. Through a linear last layer \(\bz = W\bx\), the weight gradient is the outer product \((\bq-\e_y)\bx^\top\), the multiclass version of "error times input".</p>
+
+<div class="box plain">
+<span class="lab">Sanity check you should always run</span>
+<p>At initialization, with small random weights, the logits are near zero and \(\bq\) is nearly uniform, so the loss should be \(\log K\): 2.303 for ten classes, 6.908 for a thousand. This holds whatever the labels are, because a uniform prediction assigns \(1/K\) to every class. A first-batch loss well above \(\log K\) usually means the initial logits are too large (an initialization-scale problem) or the loss is wired wrong, for example summed where you expect a mean. A value below \(\log K\) is expected only if the output bias was initialized to the class priors. Under the same conditions, squared error on the softmax starts at \((K-1)/K\).</p>
+</div>
+
+<h3><span class="num">3.3</span>Convexity in the logits</h3>
+<p>Differentiating \eqref{eq:grad} once more gives the Hessian with respect to the logits,</p>
+\begin{equation}\label{eq:hess}
+\nabla^2_{\bz}\,\ell \;=\; \diag(\bq) - \bq\bq^\top ,
+\end{equation}
+<p>which does not depend on the label. It is positive semidefinite, because for any direction \(\bv\),</p>
+\begin{equation}\label{eq:psd}
+\bv^\top\!\left(\diag(\bq)-\bq\bq^\top\right)\bv \;=\; \sum_k q_k v_k^2 - \Big(\sum_k q_k v_k\Big)^2 \;=\; \mathrm{Var}_{k\sim\bq}(v_k)\;\ge 0 .
+\end{equation}
+<p>So softmax cross-entropy is convex in \(\bz\), with a single flat direction \(\bv=\one\) (the shift invariance). Composition with an affine map preserves convexity, so multinomial logistic regression, \(\bz=W\bx+\mathbf b\), is a convex problem in \((W,\mathbf b)\): no spurious local minima and no plateaus that are not near-optima. In a deep network the loss is not convex in all the weights, but it is still convex in the final layer's logits. The top of the network is always well behaved.</p>
+
+<h3><span class="num">3.4</span>Numerics: never take the log of a softmax</h3>
+<p>Computing \(\bq\) and then \(\log q_y\) overflows when logits are large and underflows to \(\log 0\) when they are very negative. Use \eqref{eq:sce} with the log-sum-exp trick, subtracting the maximum logit \(m=\max_j z_j\) first:</p>
+\begin{equation}\label{eq:lse}
+\LSE(\bz) \;=\; m + \log\sum_j e^{z_j - m}.
+\end{equation}
+<p>In the binary case the same idea reads</p>
+\begin{equation}\label{eq:bce-stable}
+-y\log\sigma(z)-(1-y)\log\big(1-\sigma(z)\big) \;=\; \softplus(z) - yz,\qquad \softplus(z)=\log(1+e^{z}),
+\end{equation}
+<p>with the softplus evaluated stably. This is why framework losses take <em>logits</em>: PyTorch's <code>CrossEntropyLoss</code> applies log-softmax internally, and <code>BCEWithLogitsLoss</code> is the stable binary version. Feeding them probabilities is a common, silent bug.</p>
+
+<!-- ============================== 4 ============================== -->
+<h2 id="sec-4"><span class="num">4</span>Why not squared error? Four arguments</h2>
+
+<p>"Squared error for classification" can mean two different losses. The usual meaning, and the one interviewers have in mind, is squared error on the <em>probabilities</em>, \(\|\bq-\e_y\|^2\) with \(\bq=\softmax(\bz)\) (or \((\sigma(z)-y)^2\) in the binary case). Evaluated rather than trained, this is the Brier score. Squared error on the raw <em>logits</em> against one-hot targets is a different object, discussed in §4.6. Unless stated otherwise, "MSE" below means squared error on probabilities.</p>
+
+<h3><span class="num">4.1</span>It assumes the wrong noise model</h3>
+<p>From Section 2, squared error is Gaussian maximum likelihood. A Gaussian puts probability on values outside \([0,1]\) and has a variance that does not depend on the mean. A Bernoulli label has variance \(q(1-q)\), largest at \(q=\tfrac12\) and vanishing at the extremes. Fitting a constant-variance model to such data weights examples incorrectly, the same way ordinary least squares does on heteroscedastic data. That is why logistic regression is solved by <em>iteratively reweighted</em> least squares, with weights \(q_i(1-q_i)\) (McCullagh &amp; Nelder, 1989).</p>
+
+<h3><span class="num">4.2</span>Its gradient vanishes when the model is confidently wrong</h3>
+<p>Take a binary example with label \(y=1\) and logit \(z\), so \(q=\sigma(z)\) and \(\sigma'(z)=\sigma(z)(1-\sigma(z))\). The two gradients are</p>
+\begin{align}
+\text{cross-entropy:}\quad \frac{\partial\ell}{\partial z} &amp;= \sigma(z)-1, \label{eq:g-ce}\\
+\text{squared error:}\quad \frac{\partial\ell}{\partial z} &amp;= 2\,(\sigma(z)-1)\,\sigma(z)\,(1-\sigma(z)). \label{eq:g-mse}
+\end{align}
+<p>They differ by the factor \(2\sigma(z)(1-\sigma(z))\), the derivative of the sigmoid, which the cross-entropy's logarithm cancels exactly: \(\frac{d}{dz}[-\log\sigma(z)] = -\sigma'(z)/\sigma(z) = -(1-\sigma(z))\). When the model is confidently wrong (\(z\ll 0\)), \(\sigma(z)\approx e^{z}\), so the squared-error gradient decays like \(2e^{z}\). <span class="nw">Figure 2</span> shows it: at \(z=-5\) it is \(1.3\times10^{-2}\), at \(z=-10\) it is \(9.1\times 10^{-5}\), while the cross-entropy gradient stays near 1. The squared-error gradient peaks at \(z=-\log 2\), where its magnitude is \(8/27\approx 0.30\). It listens hardest to examples that are <em>slightly</em> wrong and nearly ignores the ones that are badly wrong. That is backwards.</p>
+
+<figure>
+<img src="figs/fig_binary_loss_grad.svg" alt="Loss and gradient magnitude versus logit for cross-entropy and squared error">
+<figcaption><b>Figure 2.</b> A single binary example with label \(y=1\). (a) Cross-entropy grows linearly as the logit becomes more wrong. Squared error on \(\sigma(z)\) saturates at 1. (b) Gradient magnitude, on a log scale. Cross-entropy's tends to 1 in the confidently wrong region (shaded). Squared error's decays exponentially: \(1.3\times10^{-2}\) at \(z=-5\) and \(9.1\times10^{-5}\) at \(z=-10\).</figcaption>
+</figure>
+
+<p>The multiclass picture is the same. By the chain rule with the softmax Jacobian \(J=\diag(\bq)-\bq\bq^\top\) (equation \eqref{eq:hess} again),</p>
+\begin{equation}\label{eq:g-mse-multi}
+\nabla_{\bz}\,\|\bq-\e_y\|^2 \;=\; 2\,\big(\diag(\bq)-\bq\bq^\top\big)(\bq-\e_y).
+\end{equation}
+<p>If the model confidently predicts a wrong class \(j\), then \(\bq\approx\e_j\) and \(J\approx \diag(\e_j)-\e_j\e_j^\top = 0\). The gradient vanishes, at a rate exponential in the logit gap, even though the loss is near its maximum. This is Figure 1's compression showing up in the gradient: near a corner of the simplex, large moves in logit space barely change \(\bq\), so a loss that only looks at \(\bq\) cannot tell the optimizer which way to go. Cross-entropy escapes because \(-\log q_y\) stretches the region near \(q_y=0\) by exactly the amount the softmax compresses it.</p>
+
+<h3><span class="num">4.3</span>It makes even logistic regression non-convex</h3>
+<p>For a linear model \(q_i=\sigma(\bw^\top\bx_i)\), the cross-entropy Hessian is \(\sum_i q_i(1-q_i)\,\bx_i\bx_i^\top\succeq 0\): convex, with every stationary point a global minimum. Replace the loss by \(\sum_i(\sigma(\bw^\top\bx_i)-y_i)^2\) and the Hessian picks up terms with both signs. <span class="nw">Figure 3</span> shows a one-weight example on 24 points. Squared error has a region of strictly negative curvature (minimum \(-0.33\)) and flattens into a plateau for wrong-signed weights. Cross-entropy is convex everywhere and keeps a constant slope out to infinity. With more weights and more saturated examples, plateaus multiply and local minima become possible.</p>
+
+<figure>
+<img src="figs/fig_logreg_landscape.svg" alt="Loss and curvature over a single weight">
+<figcaption><b>Figure 3.</b> Parameter space for a one-weight logistic model \(q=\sigma(wx)\) on 24 one-dimensional points. (a) Average loss as a function of \(w\). Squared error goes flat for negative \(w\), the wrong sign. (b) Second derivative. Cross-entropy's is non-negative everywhere (minimum \(1.2\times10^{-3}\)). Squared error's is negative over the shaded region, so its loss is not convex even for this one-parameter model.</figcaption>
+</figure>
+
+<h3><span class="num">4.4</span>It bounds the penalty for a confident mistake</h3>
+<p>Squared error on probabilities can never exceed 2 (the squared distance between two corners of the simplex). Cross-entropy is unbounded: predicting \(q_y=10^{-6}\) costs \(13.8\) nats. Whether that is good depends on your data. If labels are clean, an unbounded penalty is what you want. A confidently wrong prediction is evidence of a real error, and the model should be forced to fix it. If labels are noisy, the same property lets a few mislabeled examples dominate training. Bounded losses are more noise-tolerant: mean absolute error on probabilities is provably robust to symmetric label noise (Ghosh et al., 2017). This trade-off motivates interpolations such as generalized cross-entropy (Zhang &amp; Sabuncu, 2018) and label smoothing (§9.2).</p>
+
+<h3><span class="num">4.5</span>What this does to training</h3>
+<p><span class="nw">Figure 4</span> is a small controlled experiment. Logistic regression with a bias (three parameters) is trained by full-batch gradient descent on 200 points from two Gaussian classes. It starts from a <em>confidently wrong</em> solution: the correct weight direction negated and scaled to norm \(c\). We record how many iterations each loss needs before training accuracy rises above 90% and stays there.</p>
+
+<figure>
+<img src="figs/fig_training.svg" alt="Recovery from confidently wrong initialization">
+<figcaption><b>Figure 4.</b> Gradient descent from a confidently wrong start, \(\bw_0=-c\,\mathbf u\). (a) Each loss's learning rate is tuned once, at \(c=1\), over a grid from \(10^{-2}\) to \(10^{6}\) (cross-entropy 1.0, squared error 5.6), and then held fixed. Cross-entropy recovers in 1–9 iterations, growing linearly with \(c\). Squared error needs 1, 3, 7, 15, 29, 60, 135 and 348 iterations, roughly doubling for each unit of \(c\). (b) The smallest learning rate that recovers within 10 iterations. Cross-entropy's levels off at 1. Squared error's climbs from 0.56 to 178.</figcaption>
+</figure>
+
+<p>Panel (b) contains an honest caveat. In a three-parameter model the squared-error slowdown is a uniform rescaling of the gradient, so a large enough learning rate undoes it. But the rate you need grows exponentially with how wrong you are, which you don't know in advance. In a real network, different examples and different units sit at very different levels of saturation, all sharing one learning rate, so no single choice works for all of them. Cross-entropy removes the problem instead of asking you to tune around it.</p>
+
+<h3><span class="num">4.6</span>The honest counterpoint</h3>
+<p>None of this means squared error <em>cannot</em> train a classifier. Two qualifications keep the answer precise:</p>
+<ul>
+<li><b>Squared error on logits is a different loss.</b> Regressing the raw outputs \(\bz\) onto one-hot targets avoids the softmax compression of §4.2: the gradient is \(2(\bz-\e_y)\) and never saturates. Hui and Belkin (2021) trained a range of architectures with square loss on NLP, speech and vision benchmarks. They found it comparable to or better than cross-entropy: better in most of the language and speech experiments, while cross-entropy kept a slight edge in vision. The costs: the outputs are not probabilities, and, as Section 5 shows, the loss penalizes predictions that are "too correct".</li>
+<li><b>Initialization matters.</b> An early comparison on speech and handwriting recognition (Golik et al., 2013) found that, from random initialization, squared-error training did not converge to a good local optimum. Starting from a cross-entropy-trained network, i.e. away from the saturated regime, a few extra squared-error iterations slightly lowered error rates.</li>
+</ul>
+<p>The defensible interview claim is therefore: <em>squared error on softmax or sigmoid outputs is a mismatched likelihood whose gradients vanish on confidently wrong examples and whose landscape is non-convex. Cross-entropy is the matched likelihood, with gradient \(\bq-\e_y\) and convexity in the logits.</em></p>
+
+<!-- ============================== 5 ============================== -->
+<h2 id="sec-5"><span class="num">5</span>Geometry I: the margin picture</h2>
+
+<p>For binary problems it is convenient to code labels as \(y\in\{-1,+1\}\), let the model output a single real score \(f(\bx)\), and look at the <em>margin</em> \(m=y\,f(\bx)\). The prediction is correct when \(m>0\), and \(|m|\) measures confidence. The loss we actually care about, the 0–1 loss \(\mathbf 1[m\le 0]\), is useless for optimization: its gradient is zero almost everywhere. Every practical classifier minimizes a <em>surrogate</em> \(\phi(m)\) that upper-bounds it. Logistic regression, written in margin form, minimizes</p>
+\begin{equation}\label{eq:logistic-margin}
+\phi_{\log}(m) = \log\!\big(1+e^{-m}\big),
+\end{equation}
+<p>which is exactly binary cross-entropy with \(f\) as the logit. Squared error on \(\pm1\) targets is also a margin loss, because \(y^2=1\):</p>
+\begin{equation}\label{eq:sq-margin}
+(y - f)^2 \;=\; y^2\,(1 - y f)^2 \;=\; (1-m)^2 .
+\end{equation}
+
+<figure>
+<img style="width:92%" src="figs/fig_margin_losses.svg" alt="Margin-based surrogate losses">
+<figcaption><b>Figure 5.</b> Surrogate losses as functions of the margin \(m=yf(\bx)\). The logistic loss is drawn in base 2 so that it passes through \((0,1)\) like the others. All of them upper-bound the 0–1 loss (dashed) and slope downward at \(m=0\). Only the squared loss turns back up for \(m>1\), penalizing predictions that are correct and confident.</figcaption>
+</figure>
+
+<p><span class="nw">Figure 5</span> puts the family side by side, and its shapes explain their behaviour:</p>
+<ul>
+<li><b>Logistic (cross-entropy)</b> decreases forever and is asymptotically linear for very negative margins. A badly misclassified point pulls with bounded force (slope \(\to -1\)), and a correct point keeps a small push toward more confidence.</li>
+<li><b>Hinge</b>, \(\max(0,1-m)\), is exactly zero once \(m\ge 1\). Only points inside the margin or misclassified ("support vectors") affect the solution. That sparsity is the SVM's strength, but the loss carries no probability information.</li>
+<li><b>Exponential</b>, \(e^{-m}\) (AdaBoost), grows exponentially for negative margins, so a single mislabeled point can dominate. This is the classic explanation of boosting's sensitivity to label noise.</li>
+<li><b>Squared</b>, \((1-m)^2\), is U-shaped. It pulls points with \(m>1\) <em>back</em> toward \(m=1\), as if being confidently right were an error.</li>
+</ul>
+
+<p>The last point has a striking geometric consequence. Add a cluster of points that are correctly classified with a huge margin. Least squares treats them as large errors, because they sit far from the target value \(+1\), and rotates the decision boundary toward them, misclassifying points it previously got right. Logistic regression barely notices, because those points contribute almost nothing to its gradient (<span class="nw">Figure 6</span>; Bishop, 2006, §4.1.3).</p>
+
+<figure>
+<img src="figs/fig_ls_boundary.svg" alt="Least squares versus logistic decision boundaries">
+<figcaption><b>Figure 6.</b> Decision boundaries from least squares on \(\pm1\) targets (orange) and from logistic regression (blue). (a) On two clean clusters, both boundaries separate the classes. (b) After adding 22 correctly labeled points far from the boundary (top right), least squares swings to a near-vertical boundary and misclassifies 5 points, because it penalizes those far points for being "too correct". Logistic regression is essentially unchanged.</figcaption>
+</figure>
+
+<h3><span class="num">5.1</span>Which surrogates are safe?</h3>
+<p>Let \(\eta(\bx)=P(y=+1\mid\bx)\). A surrogate is <em>classification-calibrated</em> if minimizing its expected value yields a score with the same sign as \(2\eta-1\), so that driving the surrogate risk to its minimum also drives the 0–1 risk to its minimum. For convex \(\phi\), the condition is simple: \(\phi\) must be differentiable at 0 with \(\phi'(0)<0\) (Bartlett, Jordan &amp; McAuliffe, 2006). All four losses above qualify. They differ in <em>what else</em> the optimal score tells you:</p>
+
+<div class="tablewrap"><table>
+<caption><b>Table 2.</b> The score \(f^*\) that minimizes the conditional risk \(\E[\phi(yf)\mid\bx]\).</caption>
+<thead><tr><th>Surrogate \(\phi(m)\)</th><th>Optimal score \(f^*(\bx)\)</th><th>Recover \(\eta\)?</th></tr></thead>
+<tbody>
+<tr><td>logistic \(\log(1+e^{-m})\)</td><td>\(\log\frac{\eta}{1-\eta}\)</td><td>yes: \(\eta=\sigma(f^*)\)</td></tr>
+<tr><td>exponential \(e^{-m}\)</td><td>\(\tfrac12\log\frac{\eta}{1-\eta}\)</td><td>yes: \(\eta=\sigma(2f^*)\)</td></tr>
+<tr><td>squared \((1-m)^2\)</td><td>\(2\eta-1\)</td><td>yes: \(\eta=(1+f^*)/2\)</td></tr>
+<tr><td>hinge \(\max(0,1-m)\)</td><td>\(\sign(2\eta-1)\)</td><td>no: only the sign</td></tr>
+</tbody>
+</table></div>
+<p>This is why SVM scores need a separate calibration step (such as Platt scaling) before they can be read as probabilities, while logistic outputs are probabilities by construction.</p>
+
+<!-- ============================== 6 ============================== -->
+<h2 id="sec-6"><span class="num">6</span>Geometry II: the probability simplex</h2>
+
+<p>Now look directly at the space where predictions live. With \(K=3\), every prediction \(\bq\) is a point in a triangle, and the label is one of its corners. <span class="nw">Figure 7</span> draws the level sets of the two losses when the true class is 1.</p>
+
+<figure>
+<img style="width:94%" src="figs/fig_simplex_contours.svg" alt="Contours of cross-entropy and squared error on the simplex">
+<figcaption><b>Figure 7.</b> Level sets on the simplex when the true class is 1; darker means larger loss, and the numbers on the right edge give each contour's value. (a) Cross-entropy \(-\log q_1\) depends only on \(q_1\), so its level sets are straight lines parallel to the opposite edge. They crowd together, and the loss diverges, as \(q_1\to0\). (b) Squared error \(\|\bq-\e_1\|^2\) has circular level sets centred on the corner and is bounded by 2. The two markers have the same \(q_1=0.2\): cross-entropy scores them identically, but squared error charges more when the wrong mass is concentrated on one class.</figcaption>
+</figure>
+
+<p>Two differences stand out.</p>
+<p><b>Locality.</b> Cross-entropy cares only about the probability assigned to what actually happened. It does not care whether the remaining mass is concentrated on one wrong class or spread across many. Squared error does: \((0.2,0.8,0)\) costs 1.28, while \((0.2,0.4,0.4)\) costs 0.96. Locality is a defining property: for three or more outcomes, the logarithmic score is the only smooth, strictly proper scoring rule that depends on the prediction only through the probability of the realized outcome (Bernardo, 1979). Whether locality is desirable depends on the application. If confusing a cat with a dog is no worse than confusing it with a truck, locality is the right default.</p>
+<p><b>The boundary.</b> Cross-entropy's level sets pile up near the edge \(q_1=0\). Squared error treats the triangle as a flat Euclidean space, in which the edge is nothing special. To see why the log's view is the more natural one, measure distances between distributions with KL instead of Euclidean length.</p>
+
+<h3><span class="num">6.1</span>The simplex is not flat</h3>
+<p>For a small perturbation \(\bq=\bp+\boldsymbol\delta\) (with \(\sum_k\delta_k=0\)), a second-order expansion gives</p>
+\begin{equation}\label{eq:fisher}
+\KL(\bp\,\|\,\bq) \;\approx\; \frac12\sum_{k=1}^K \frac{\delta_k^2}{p_k} .
+\end{equation}
+<p>The weight \(1/p_k\) is the Fisher information metric. A change of 0.01 in a probability is negligible when that probability is 0.5 and enormous when it is 0.011. In odds terms, moving from 0.001 to 0.011 is a factor of eleven. <span class="nw">Figure 8</span> shows the effect: sets of equal KL divergence are round in the middle of the simplex and shrink and flatten toward the edges and corners. Euclidean circles keep the same size everywhere.</p>
+
+<figure>
+<img src="figs/fig_kl_vs_euclid.svg" alt="KL balls versus Euclidean circles on the simplex" style="width:55%">
+<figcaption><b>Figure 8.</b> Blue: the sets \(\{\bq:\KL(\bp\|\bq)=0.02\}\) around five centres \(\bp\) (black dots). Orange dashed: Euclidean circles with the same size at the centre of the simplex. Near an edge the KL balls become thin in the direction of the small coordinate; near a corner they shrink in every direction. Information geometry says the simplex is curved, and probability changes near the boundary are large.</figcaption>
+</figure>
+
+<p>There is an exact version of this picture. The map \(\bp\mapsto 2\sqrt{\bp}\) (taken entrywise) sends the simplex onto a piece of the sphere of radius 2, and it turns the Fisher metric into ordinary arc length on that sphere (Amari, 2016). On the sphere, the neighbourhoods of the edges are stretched out. Cross-entropy is, to second order, a squared distance in this curved geometry, and squared error is a squared distance in the flat one. That is the geometric core of the answer: <b>cross-entropy measures prediction error in the geometry where probability ratios matter. Squared error measures it as if 0.001 and 0.011 were as close as 0.500 and 0.510.</b></p>
+
+<!-- ============================== 7 ============================== -->
+<h2 id="sec-7"><span class="num">7</span>Geometry III: logit space, where the optimizer walks</h2>
+
+<p>The optimizer never sees the simplex. It moves logits (and, behind them, weights). <span class="nw">Figure 9</span> draws both losses over the logit plane \((z_1,z_2)\) with \(z_3=0\) and true class 1, together with the negative gradient, drawn to the same scale in both panels.</p>
+
+<figure>
+<img src="figs/fig_logit_landscape.svg" alt="Loss landscapes in logit space with gradient arrows">
+<figcaption><b>Figure 9.</b> The same two losses in logit space, with the true class 1 and \(z_3=0\). (a) Cross-entropy \(\LSE(\bz)-z_1\) is convex. Far from the optimum it becomes almost linear (\(\LSE\approx\max_j z_j\)), so the descent direction keeps a constant size and points straight at "increase \(z_1\), decrease the leader". (b) Squared error on \(\softmax(\bz)\) has two plateaus, where class 2 or class 3 dominates. There the loss is near its maximum of 2, but the arrows have shrunk to dots. Its level sets are not convex.</figcaption>
+</figure>
+
+<p>Two facts from earlier sections become visible here. First, convexity \eqref{eq:psd}: cross-entropy's level sets in panel (a) are nested convex curves, with no traps. Second, saturation \eqref{eq:g-mse-multi}: in panel (b) the regions where a wrong class dominates are exactly the corners of <span class="nw">Figure 1</span>, the large logit regions that the softmax crushed into slivers. A loss computed on \(\bq\) inherits that crushing unless it stretches the boundary back, as cross-entropy's logarithm does. Squared error does not, so its gradient flattens to zero there.</p>
+
+<p>The far-field behaviour of cross-entropy deserves a name. When one wrong logit \(z_j\) dominates, \(\ell \approx z_j - z_y\), so cross-entropy behaves like a hinge loss on the gap between the leading wrong score and the true score. It is linear, never flat, and never steeper than linear. This middle ground is why cross-entropy is far more robust to outliers than the exponential loss, yet never stalls the way squared error on probabilities does.</p>
+
+<!-- ============================== 8 ============================== -->
+<h2 id="sec-8"><span class="num">8</span>Proper scoring rules, Bregman divergences, and calibration</h2>
+
+<p>Suppose that for some input the true conditional distribution of the label is \(\bp\), and the model predicts \(\bq\). The <em>expected</em> loss over the label's randomness decides what a perfectly trained model converges to. A loss is a <em>strictly proper scoring rule</em> if this expected loss is uniquely minimized by reporting the truth, \(\bq=\bp\) (Gneiting &amp; Raftery, 2007). Both cross-entropy and squared error are strictly proper, and their expected values decompose the same way:</p>
+\begin{align}
+\E_{y\sim\bp}\big[-\log q_y\big] &amp;= \underbrace{H(\bp)}_{\text{entropy}} \;+\; \underbrace{\KL(\bp\,\|\,\bq)}_{\text{divergence}}, \label{eq:dec-log}\\
+\E_{y\sim\bp}\big[\|\bq-\e_y\|^2\big] &amp;= \underbrace{1-\|\bp\|^2}_{\text{Gini impurity}} \;+\; \underbrace{\|\bq-\bp\|^2}_{\text{divergence}} . \label{eq:dec-brier}
+\end{align}
+<p>(The second line follows from \(\E[\e_y]=\bp\) and \(\|\e_y\|^2=1\).) Each splits into an irreducible part that depends only on how uncertain the truth is, plus a divergence that measures how far the prediction is from the truth. You may recognize the irreducible parts: entropy and Gini impurity are exactly the two split criteria used to grow decision trees. A tree that splits by information gain is greedily minimizing log loss; one that splits by Gini is minimizing squared error on the class frequencies.</p>
+
+<figure>
+<img src="figs/fig_proper_scoring.svg" alt="Expected log loss and expected squared error as functions of the prediction">
+<figcaption><b>Figure 10.</b> A binary label with \(P(y=1)=p=0.8\), predicted as \(q\). Both expected losses are minimized at \(q=p\), so both are proper. Their floors are the irreducible terms, \(H(p)\) and \(p(1-p)\) (the binary squared error \((q-y)^2\) is half the two-class Brier score). The gaps above the floor are \(\KL(p\|q)\) and \((q-p)^2\). The log loss rises steeply as \(q\to0\), where an outcome that happens 80% of the time is being called impossible. Squared error stays mild there.</figcaption>
+</figure>
+
+<p>The parallel between \eqref{eq:dec-log} and \eqref{eq:dec-brier} is an instance of a general theorem. Every strictly proper scoring rule is generated by a strictly convex function \(G\) on the simplex (a "negative generalized entropy"). Up to an additive constant, the expected loss of the truthful prediction is \(-G(\bp)\), and the excess loss of predicting \(\bq\) is the <em>Bregman divergence</em></p>
+\begin{equation}\label{eq:bregman}
+D_G(\bp,\bq) \;=\; G(\bp) - G(\bq) - \langle \nabla G(\bq),\, \bp-\bq\rangle .
+\end{equation}
+<p>With \(G(\bp)=\sum_k p_k\log p_k\) this is the KL divergence; with \(G(\bp)=\|\bp\|^2\) it is the squared Euclidean distance (Gneiting &amp; Raftery, 2007; Banerjee et al., 2005). Cross-entropy and squared error are the same construction built on two different notions of uncertainty, Shannon entropy and Gini impurity. The hinge loss is not proper at all: its minimizer is only the sign of \(2\eta-1\).</p>
+
+<div class="box warn">
+<span class="lab">Proper does not mean calibrated in practice</span>
+<p>Properness is a statement about the <em>population</em> minimizer. A finite network trained to low training cross-entropy can still be overconfident on new data. Modern deep networks often are, partly because they keep decreasing the training NLL by inflating their logits (Guo et al., 2017). The standard fix is post-hoc temperature scaling: divide the logits by a scalar \(T\) fitted on held-out data. Check calibration with a reliability diagram or the expected calibration error. Accuracy alone tells you nothing about it.</p>
+</div>
+
+<!-- ============================== 9 ============================== -->
+<h2 id="sec-9"><span class="num">9</span>A field guide to other losses</h2>
+
+<h3><span class="num">9.1</span>Regression: choose the statistic, then the loss</h3>
+<p>For a real-valued target, the loss decides which summary of the conditional distribution the model learns. The influence function \(\psi(r)=\rho'(r)\) of a loss \(\rho\) on the residual \(r=y-\hat y\) says how hard each residual pulls on the fit (Huber, 1964). <span class="nw">Figure 11</span> compares them.</p>
+
+<figure>
+<img src="figs/fig_regression_losses.svg" alt="Regression losses and influence functions">
+<figcaption><b>Figure 11.</b> Regression losses (a) and their influence functions (b). Squared error's influence grows without bound, so a single outlier can dominate the fit. Absolute error's is constant, so every point pulls equally. Huber and log-cosh are quadratic near zero and linear in the tails, giving bounded influence with a smooth centre. The pinball loss is asymmetric: with \(\tau=0.9\), under-predictions pull nine times harder than over-predictions, which moves the optimum to the 90th percentile.</figcaption>
+</figure>
+
+<div class="tablewrap"><table>
+<caption><b>Table 3.</b> Regression losses and the quantity each one estimates.</caption>
+<thead><tr><th>Loss \(\rho(r)\)</th><th>Estimates</th><th>When to use</th></tr></thead>
+<tbody>
+<tr><td>squared \(\tfrac12 r^2\)</td><td>conditional mean</td><td>Gaussian-like noise; you need the mean</td></tr>
+<tr><td>absolute \(|r|\)</td><td>conditional median</td><td>heavy tails, outliers</td></tr>
+<tr><td>Huber, threshold \(\delta\)</td><td>between mean and median</td><td>robust but smooth; tune \(\delta\) to the noise scale</td></tr>
+<tr><td>pinball \(\max(\tau r,(\tau-1)r)\)</td><td>\(\tau\)-quantile</td><td>prediction intervals; asymmetric costs (Koenker &amp; Bassett, 1978)</td></tr>
+<tr><td>Poisson deviance</td><td>mean of a count</td><td>counts, rates (log link)</td></tr>
+<tr><td>Gaussian NLL, learned \(\sigma^2\)</td><td>mean and variance</td><td>heteroscedastic noise: \(\tfrac12\log\sigma^2+\frac{r^2}{2\sigma^2}\)</td></tr>
+</tbody>
+</table></div>
+<p>The pinball loss closes the loop with classification. Its expected value is minimized at the \(\tau\)-quantile for the same reason cross-entropy is minimized at the true probability: it is a proper scoring rule, for quantiles rather than distributions. In forecasting, choosing \(\tau\) from business costs is the newsvendor rule: \(\tau = c_{\text{under}}/(c_{\text{under}}+c_{\text{over}})\).</p>
+
+<h3><span class="num">9.2</span>Classification variants</h3>
+<p><b>Multiclass hinge (SVM) loss.</b> The Weston–Watkins form is \(\sum_{j\ne y}\max(0,\,1+z_j-z_y)\) (Weston &amp; Watkins, 1999). It is satisfied once the true score beats every other score by a margin of 1, after which the example contributes nothing. Cross-entropy is never fully satisfied: it always wants a slightly larger gap. In practice the two often reach similar accuracy. Cross-entropy additionally yields probabilities.</p>
+
+<p><b>Class weights.</b> Multiplying each class's loss by a weight \(\alpha_k\) (often inverse frequency) counteracts imbalance. It changes the minimizer from \(\bp\) to a reweighted distribution, so probabilities must be re-calibrated afterwards.</p>
+
+<p><b>Focal loss.</b> Introduced for dense object detection, where easy background examples vastly outnumber useful ones (Lin et al., 2017):</p>
+\begin{equation}\label{eq:focal}
+\ell_{\text{focal}} \;=\; -(1-q_y)^{\gamma}\log q_y .
+\end{equation}
+<p>The factor \((1-q_y)^\gamma\) down-weights examples the model already gets right, so training concentrates on hard ones (<span class="nw">Figure 12</span>). With \(\gamma=0\) it is cross-entropy.</p>
+
+<figure>
+<img src="figs/fig_focal.svg" alt="Focal loss for several gamma values" style="width:58%">
+<figcaption><b>Figure 12.</b> Focal loss as a function of the true-class probability. Increasing \(\gamma\) flattens the loss for well-classified examples (shaded) while leaving badly misclassified ones heavily penalized. \(\gamma=2\) is the common default.</figcaption>
+</figure>
+
+<p><b>Label smoothing.</b> Replace the one-hot target by \(\bt=(1-\varepsilon)\e_y+\frac{\varepsilon}{K}\one\) (Szegedy et al., 2016). Then</p>
+\begin{equation}\label{eq:ls}
+H(\bt,\bq) \;=\; (1-\varepsilon)\,(-\log q_y) \;+\; \varepsilon\cdot\frac1K\sum_{k}(-\log q_k) .
+\end{equation}
+<p>Because the target is no longer a corner, the optimal logits are finite: the model can no longer lower its loss by inflating its scores without limit. This regularizes and often improves calibration. It also erases information about which wrong classes are similar, which can make smoothed models worse teachers for distillation (Müller, Kornblith &amp; Hinton, 2019).</p>
+
+<p><b>Multi-label problems.</b> When several labels can be true at once, use an independent sigmoid and binary cross-entropy for each label, not a softmax. A softmax forces the labels to compete for probability mass.</p>
+
+<p><b>Knowledge distillation.</b> Train a student to match a teacher's softened distribution by minimizing</p>
+\[ T^2\,\KL\Big(\softmax(\bz_{\text{teacher}}/T)\;\big\|\;\softmax(\bz_{\text{student}}/T)\Big), \]
+<p>where the temperature \(T&gt;1\) softens both distributions and the \(T^2\) factor keeps gradient magnitudes comparable across temperatures (Hinton, Vinyals &amp; Dean, 2015). It is cross-entropy against a soft target.</p>
+
+<h3><span class="num">9.3</span>Ranking and retrieval: cross-entropy in disguise</h3>
+<p>Most losses used in recommendation and retrieval turn out to be cross-entropy applied to the right object:</p>
+<ul>
+<li><b>Pairwise logistic (RankNet, BPR).</b> To rank a positive item \(i\) above a negative item \(j\) for user \(u\), minimize \(-\log\sigma(s_{ui}-s_{uj})\) (Burges et al., 2005; Rendle et al., 2009). This is binary cross-entropy on the event "\(i\) beats \(j\)", with the score difference as the logit.</li>
+<li><b>Sampled softmax and InfoNCE.</b> Score one positive against a set of sampled negatives and minimize \(-\log\frac{e^{s(u,i^+)/\tau}}{\sum_{j} e^{s(u,j)/\tau}}\) (van den Oord, Li &amp; Vinyals, 2018). This is softmax cross-entropy over the candidate set. When negatives are sampled in proportion to popularity \(Q(j)\), subtracting \(\log Q(j)\) from each logit removes the sampling bias (Yi et al., 2019). Two-tower retrieval models are trained this way.</li>
+<li><b>Triplet and contrastive losses.</b> \(\max\big(0,\, d(a,p)-d(a,n)+\alpha\big)\) is a hinge loss on distances. Like the SVM, it ignores triplets that already satisfy the margin, so it relies on hard-negative mining to keep learning.</li>
+</ul>
+<p>The lessons of Sections 4–8 carry over unchanged. A softmax over candidates with cross-entropy has the \(\bq-\e_y\) gradient and never saturates on a confidently wrong ranking. Hinge-style versions stop learning from satisfied pairs.</p>
+
+<!-- ============================== 10 ============================== -->
+<h2 id="sec-10"><span class="num">10</span>Practical notes</h2>
+<ol>
+<li><b>Feed logits, not probabilities</b>, to framework losses (<code>CrossEntropyLoss</code>, <code>BCEWithLogitsLoss</code>). They use log-sum-exp internally.</li>
+<li><b>Check the initial loss.</b> It should be \(\approx\log K\) for softmax cross-entropy with small initial weights.</li>
+<li><b>Overfit a tiny batch first.</b> A correct pipeline drives the training cross-entropy on a few examples close to zero. If it can't, the bug is in the data, labels or wiring, not the model's capacity.</li>
+<li><b>Watch the validation loss and the validation accuracy separately.</b> Validation loss can rise while accuracy still improves. The model is becoming overconfident on the examples it gets wrong, a calibration problem. Early-stop on the metric you care about, and recalibrate.</li>
+<li><b>Imbalanced classes:</b> use class weights or focal loss, evaluate with precision–recall rather than accuracy, and recalibrate if you need probabilities.</li>
+<li><b>Noisy labels:</b> use label smoothing, or a bounded loss such as generalized cross-entropy. Unbounded cross-entropy lets a few mislabeled points dominate.</li>
+<li><b>Regression:</b> decide which statistic you need (mean, median, quantile) before choosing squared error, absolute error, Huber or pinball loss.</li>
+</ol>
+
+<!-- ============================== 11 ============================== -->
+<h2 id="sec-11"><span class="num">11</span>Interview card</h2>
+
+<div class="box">
+<span class="lab">Lead: the first fifteen seconds</span>
+<p>"Cross-entropy is the negative log-likelihood of a categorical model, so minimizing it is maximum likelihood. With a softmax output its gradient with respect to the logits is simply \(\bq-\e_y\), which stays large when the model is confidently wrong, and it's convex in the logits. Squared error on probabilities assumes Gaussian noise on 0/1 labels, its gradient through the softmax vanishes exactly when the model is confidently wrong, and it makes even logistic regression non-convex."</p>
+</div>
+
+<div class="box plain">
+<span class="lab">If they say "go on": sixty more seconds</span>
+<p>"Concretely, for a binary example with logit \(z\), cross-entropy's gradient is \(\sigma(z)-y\). Squared error's has an extra factor \(\sigma(z)(1-\sigma(z))\), which at \(z=-10\) makes it about \(10^{-4}\). So squared error listens to slightly wrong examples and ignores badly wrong ones, which is backwards. Geometrically, the softmax compresses large regions of logit space into thin slivers near the edges of the simplex, and cross-entropy's log undoes that compression; squared error measures distance as if the simplex were flat. Both are proper scoring rules, so in the infinite-data limit both recover the true probabilities. The difference is the noise model and the optimization. Squared error on logits, rather than on probabilities, can work comparably in practice, but its outputs aren't probabilities, and it penalizes predictions that are too correct."</p>
+</div>
+
+<div class="qa">
+<p class="q">Derive the gradient of softmax cross-entropy.</p>
+<p>\(\ell=\LSE(\bz)-z_y\), and \(\partial\LSE/\partial z_k = q_k\), so \(\nabla_{\bz}\ell=\bq-\e_y\). See Appendix A.</p>
+<p class="q">Is cross-entropy convex?</p>
+<p>In the logits, yes: the Hessian \(\diag(\bq)-\bq\bq^\top\) is a covariance matrix, hence positive semidefinite. In the weights of a linear model, yes. In the weights of a deep network, no, but it is convex in the final layer's logits.</p>
+<p class="q">What's the relationship between cross-entropy and KL divergence?</p>
+<p>\(H(\bp,\bq)=H(\bp)+\KL(\bp\|\bq)\). With a one-hot target \(H(\bp)=0\), so cross-entropy equals \(\KL(\e_y\|\bq)=-\log q_y\). Minimizing it over a dataset minimizes the KL divergence from the empirical distribution to the model.</p>
+<p class="q">Why not optimize accuracy directly?</p>
+<p>The 0–1 loss is piecewise constant, so its gradient is zero almost everywhere. Cross-entropy is a classification-calibrated, convex upper bound on it (in the margin picture), and its minimizer has the right sign.</p>
+<p class="q">When would you use squared error for a classifier?</p>
+<p>To <em>evaluate</em> probability quality (the Brier score, which is proper and bounded). When label noise makes a bounded loss attractive. As squared error on logits, which can train competitively. Not on softmax outputs from a random initialization.</p>
+<p class="q">Your validation loss goes up but accuracy improves. What's happening?</p>
+<p>The model's confidence on its mistakes is growing. Cross-entropy punishes that, accuracy ignores it. It's an overfitting and calibration signal. Consider early stopping on the right metric, label smoothing, or temperature scaling.</p>
+<p class="q">What loss would you use for 1,000 classes with heavy imbalance? For multi-label?</p>
+<p>Softmax cross-entropy with class weights or focal loss, recalibrating afterwards. For multi-label, independent sigmoids with binary cross-entropy per label.</p>
+<p class="q">What does the loss at initialization tell you?</p>
+<p>About \(\log K\), whatever the labels are, since near-zero logits give a uniform prediction. Much higher means the initial logits are too large or the loss is summed instead of averaged. Lower is expected only if the output bias was set to the class priors.</p>
+</div>
+
+<!-- ============================== APPENDIX ============================== -->
+<h2 class="newpage" id="sec-a"><span class="num">A</span>Derivations</h2>
+<div class="appx">
+<h4>A.1 Softmax Jacobian</h4>
+<p>From \(q_i=e^{z_i}/\sum_j e^{z_j}\), the diagonal and off-diagonal derivatives are</p>
+\[ \frac{\partial q_i}{\partial z_i} = q_i - q_i^2, \qquad \frac{\partial q_i}{\partial z_j} = -q_iq_j \ \ (j\ne i), \qquad\text{so}\qquad \frac{\partial q_i}{\partial z_j} = q_i(\delta_{ij}-q_j),\quad J=\diag(\bq)-\bq\bq^\top . \]
+<p>The Jacobian is symmetric.</p>
+
+<h4>A.2 Gradient and Hessian of softmax cross-entropy</h4>
+\[ \ell=-z_y+\log\sum_j e^{z_j}\quad\Longrightarrow\quad \frac{\partial\ell}{\partial z_k} = -\delta_{ky} + \frac{e^{z_k}}{\sum_j e^{z_j}} = q_k-\delta_{ky},\qquad \frac{\partial^2\ell}{\partial z_k\,\partial z_j} = \frac{\partial q_k}{\partial z_j} = q_k(\delta_{kj}-q_j). \]
+<p>Positive semidefiniteness is shown in \eqref{eq:psd}. Since \(J\one=\bq-\bq(\one^\top\bq)=0\), the only null direction is the shift \(\one\).</p>
+
+<h4>A.3 Binary case and the cancelling sigmoid derivative</h4>
+<p>With \(\sigma'(z)=\sigma(z)(1-\sigma(z))\):</p>
+\[ \frac{\partial}{\partial z}\Big[-y\log\sigma-(1-y)\log(1-\sigma)\Big] = -y(1-\sigma)+(1-y)\sigma = \sigma(z)-y, \qquad \frac{\partial}{\partial z}(\sigma-y)^2 = 2(\sigma-y)\,\sigma(1-\sigma). \]
+<p>With \(y=1\) the squared-error gradient has magnitude \(2\sigma(1-\sigma)^2\). It is largest where \(\frac{d}{ds}\big[s(1-s)^2\big]=(1-s)(1-3s)=0\), i.e. at \(\sigma=\tfrac13\), \(z=-\log 2\), where it equals \(8/27\).</p>
+
+<h4>A.4 Squared error on the softmax</h4>
+\[ \nabla_{\bq}\|\bq-\e_y\|^2=2(\bq-\e_y)\quad\Longrightarrow\quad \nabla_{\bz}\|\bq-\e_y\|^2=J^\top\, 2(\bq-\e_y)=2\big(\diag(\bq)-\bq\bq^\top\big)(\bq-\e_y). \]
+<p>If \(\bq=\e_j+O(\epsilon)\) for a wrong class \(j\), then \(J=O(\epsilon)\) and the gradient is \(O(\epsilon)\), with \(\epsilon\approx \exp\!\big(-(z_j-\max_{k\ne j}z_k)\big)\): it shrinks exponentially in the logit gap.</p>
+
+<h4>A.5 Logistic regression: convex with cross-entropy, not with squared error</h4>
+<p>With \(\sigma_i=\sigma(\bw^\top\bx_i)\):</p>
+\[ L_{\text{CE}}(\bw)=\sum_i\Big[\softplus(\bw^\top\bx_i)-y_i\,\bw^\top\bx_i\Big],\qquad \nabla^2L_{\text{CE}}=\sum_i\sigma_i(1-\sigma_i)\,\bx_i\bx_i^\top\succeq0 . \]
+\[ L_{\text{SE}}(\bw)=\sum_i(\sigma_i-y_i)^2,\qquad \nabla^2L_{\text{SE}}=\sum_i 2\Big[\sigma_i'^{\,2}+(\sigma_i-y_i)\,\sigma_i''\Big]\bx_i\bx_i^\top,\qquad \sigma''=\sigma(1-\sigma)(1-2\sigma). \]
+<p>The second term is negative whenever \((\sigma_i-y_i)\) and \((1-2\sigma_i)\) have opposite signs. That happens for misclassified points that are not too saturated, and it can outweigh the first term. Figure 3 shows a concrete region of negative curvature.</p>
+
+<h4>A.6 The two decompositions</h4>
+\[ \E_{y\sim\bp}\big[-\log q_y\big]=-\sum_k p_k\log q_k = -\sum_k p_k\log p_k+\sum_k p_k\log\frac{p_k}{q_k}=H(\bp)+\KL(\bp\|\bq). \]
+\[ \E_{y\sim\bp}\|\bq-\e_y\|^2 = \|\bq\|^2-2\bq^\top\E[\e_y]+\E\|\e_y\|^2 = \|\bq\|^2-2\bq^\top\bp+1 = \|\bq-\bp\|^2+1-\|\bp\|^2. \]
+
+<h4>A.7 Local quadratic form of KL</h4>
+<p>With \(\bq=\bp+\boldsymbol\delta\) and \(\sum_k\delta_k=0\):</p>
+\[ \KL(\bp\|\bq)=-\sum_k p_k\log\Big(1+\frac{\delta_k}{p_k}\Big)=-\sum_k p_k\Big(\frac{\delta_k}{p_k}-\frac{\delta_k^2}{2p_k^2}+O(\delta^3)\Big)=\frac12\sum_k\frac{\delta_k^2}{p_k}+O(\delta^3). \]
+<p>The first-order term vanishes because \(\sum_k\delta_k=0\).</p>
+</div>
+
+<h2 id="sec-b"><span class="num">B</span>Notation</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Symbol</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>\(K\)</td><td>number of classes</td></tr>
+<tr><td>\(\bz\in\R^K\)</td><td>logits (scores) produced by the model</td></tr>
+<tr><td>\(\bq=\softmax(\bz)\in\Simp\)</td><td>predicted class probabilities</td></tr>
+<tr><td>\(\e_y\)</td><td>one-hot vector for the true class \(y\)</td></tr>
+<tr><td>\(\bp\)</td><td>a target or true conditional distribution</td></tr>
+<tr><td>\(\sigma(z)=1/(1+e^{-z})\)</td><td>logistic sigmoid</td></tr>
+<tr><td>\(\LSE(\bz)=\log\sum_j e^{z_j}\)</td><td>log-sum-exp</td></tr>
+<tr><td>\(H(\bp)\), \(H(\bp,\bq)\), \(\KL(\bp\|\bq)\)</td><td>entropy, cross-entropy, Kullback–Leibler divergence (nats)</td></tr>
+<tr><td>\(m=y\,f(\bx)\), \(y\in\{\pm1\}\)</td><td>margin in the binary setting</td></tr>
+<tr><td>\(\eta(\bx)=P(y=1\mid\bx)\)</td><td>true conditional probability (binary)</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="sec-refs">References</h2>
+<div class="refs">
+<p>Amari, S. (2016). <i>Information Geometry and Its Applications</i>. Springer.</p>
+<p>Banerjee, A., Merugu, S., Dhillon, I. S., &amp; Ghosh, J. (2005). Clustering with Bregman divergences. <i>Journal of Machine Learning Research</i>, 6, 1705–1749.</p>
+<p>Bartlett, P. L., Jordan, M. I., &amp; McAuliffe, J. D. (2006). Convexity, classification, and risk bounds. <i>Journal of the American Statistical Association</i>, 101(473), 138–156.</p>
+<p>Bernardo, J. M. (1979). Expected information as expected utility. <i>The Annals of Statistics</i>, 7(3), 686–690.</p>
+<p>Bishop, C. M. (2006). <i>Pattern Recognition and Machine Learning</i>. Springer. (§4.1.3, least squares for classification.)</p>
+<p>Brier, G. W. (1950). Verification of forecasts expressed in terms of probability. <i>Monthly Weather Review</i>, 78(1), 1–3.</p>
+<p>Burges, C., Shaked, T., Renshaw, E., et al. (2005). Learning to rank using gradient descent. <i>Proceedings of ICML</i>.</p>
+<p>Cover, T. M., &amp; Thomas, J. A. (2006). <i>Elements of Information Theory</i> (2nd ed.). Wiley.</p>
+<p>Ghosh, A., Kumar, H., &amp; Sastry, P. S. (2017). Robust loss functions under label noise for deep neural networks. <i>Proceedings of AAAI</i>.</p>
+<p>Gneiting, T., &amp; Raftery, A. E. (2007). Strictly proper scoring rules, prediction, and estimation. <i>Journal of the American Statistical Association</i>, 102(477), 359–378.</p>
+<p>Golik, P., Doetsch, P., &amp; Ney, H. (2013). Cross-entropy vs. squared error training: a theoretical and experimental comparison. <i>Proceedings of Interspeech</i>, 1756–1760.</p>
+<p>Goodfellow, I., Bengio, Y., &amp; Courville, A. (2016). <i>Deep Learning</i>. MIT Press. (§6.2, cost functions and output units.)</p>
+<p>Guo, C., Pleiss, G., Sun, Y., &amp; Weinberger, K. Q. (2017). On calibration of modern neural networks. <i>Proceedings of ICML</i>.</p>
+<p>Hinton, G., Vinyals, O., &amp; Dean, J. (2015). Distilling the knowledge in a neural network. arXiv:1503.02531.</p>
+<p>Huber, P. J. (1964). Robust estimation of a location parameter. <i>The Annals of Mathematical Statistics</i>, 35(1), 73–101.</p>
+<p>Hui, L., &amp; Belkin, M. (2021). Evaluation of neural architectures trained with square loss vs cross-entropy in classification tasks. <i>Proceedings of ICLR</i>.</p>
+<p>Koenker, R., &amp; Bassett, G. (1978). Regression quantiles. <i>Econometrica</i>, 46(1), 33–50.</p>
+<p>Lin, T.-Y., Goyal, P., Girshick, R., He, K., &amp; Dollár, P. (2017). Focal loss for dense object detection. <i>Proceedings of ICCV</i>.</p>
+<p>McCullagh, P., &amp; Nelder, J. A. (1989). <i>Generalized Linear Models</i> (2nd ed.). Chapman &amp; Hall.</p>
+<p>Müller, R., Kornblith, S., &amp; Hinton, G. (2019). When does label smoothing help? <i>Advances in Neural Information Processing Systems</i>.</p>
+<p>Oord, A. van den, Li, Y., &amp; Vinyals, O. (2018). Representation learning with contrastive predictive coding. arXiv:1807.03748.</p>
+<p>Rendle, S., Freudenthaler, C., Gantner, Z., &amp; Schmidt-Thieme, L. (2009). BPR: Bayesian personalized ranking from implicit feedback. <i>Proceedings of UAI</i>.</p>
+<p>Szegedy, C., Vanhoucke, V., Ioffe, S., Shlens, J., &amp; Wojna, Z. (2016). Rethinking the Inception architecture for computer vision. <i>Proceedings of CVPR</i>.</p>
+<p>Weston, J., &amp; Watkins, C. (1999). Support vector machines for multi-class pattern recognition. <i>Proceedings of ESANN</i>.</p>
+<p>Yi, X., Yang, J., Hong, L., et al. (2019). Sampling-bias-corrected neural modeling for large corpus item recommendations. <i>Proceedings of ACM RecSys</i>.</p>
+<p>Zhang, Z., &amp; Sabuncu, M. R. (2018). Generalized cross entropy loss for training deep neural networks with noisy labels. <i>Advances in Neural Information Processing Systems</i>.</p>
+</div>
+
+<p class="small" style="margin-top:1.5em; color:#666">Style note: these notes follow the spirit of course notes such as Stanford's CS231n. The text, derivations, figures and experiments were written and generated for these notes.</p>
+
+
+        </article>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Sajad Abavisani. All rights reserved.</p>
+    </footer>
+
+    <script src="/scripts/navigation.js?v=2.3" defer></script>
+</body>
+</html>

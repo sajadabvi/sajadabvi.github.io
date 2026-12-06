@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Blog - Sajad Abavisani">
+    <meta name="description" content="Blog and lecture notes by Sajad Abavisani">
     <title>Blog - Sajad Abavisani</title>
     <link rel="stylesheet" href="/styles/custom.css">
 </head>
@@ -24,6 +24,7 @@
                 <a href="/">Home</a>
                 <a href="/projects/">Projects</a>
                 <a href="/resume/">Resume</a>
+                <a href="/blog/">Blog</a>
                 <a href="/contact/">Contact</a>
                 <a href="/photography/">Photography</a>
             </div>
@@ -34,16 +35,21 @@
         <div class="content-section">
             <h1>Blog</h1>
             
-            <article style="margin-bottom: 2rem; padding: 1.5rem; background: white; border-radius: 0.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
-                <h2>Lessons from My PhD Journey</h2>
-                <p class="mt-2" style="color: #64748b;">Reflections on challenges and breakthroughs in causal inference and deep learning.</p>
-                <a href="#" style="margin-top: 0.5rem; display: inline-block;">Read More</a>
-            </article>
+            <style>
+                .post-card { margin-bottom: 2rem; padding: 1.5rem; background: white; border-radius: 0.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: box-shadow 0.2s ease; }
+                .post-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.15); }
+                .post-card h2 { margin-top: 0; margin-bottom: 0.4rem; }
+                .post-card h2 a { color: #1e293b; text-decoration: none; }
+                .post-card h2 a:hover { color: #2563eb; }
+                .post-meta { color: #94a3b8; font-size: 0.9rem; margin-bottom: 0.75rem !important; }
+                .post-links a { margin-right: 1.25rem; font-weight: 500; }
+            </style>
 
-            <article style="margin-bottom: 2rem; padding: 1.5rem; background: white; border-radius: 0.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
-                <h2>Innovations in Time Series Analysis</h2>
-                <p class="mt-2" style="color: #64748b;">How advanced statistical techniques are transforming noisy, real-world data.</p>
-                <a href="#" style="margin-top: 0.5rem; display: inline-block;">Read More</a>
+            <article class="post-card">
+                <h2><a href="/blog/why-cross-entropy/">Why Cross-Entropy? A Geometric Tour of Loss Functions</a></h2>
+                <p class="post-meta">December 2026 · Lecture notes</p>
+                <p>Why do we train classifiers with cross-entropy instead of mean squared error? These notes answer it four ways: probabilistically, information-theoretically, through gradients, and geometrically. Along the way they cover hinge, exponential, focal, Huber, quantile, and the contrastive losses behind modern retrieval and recommendation.</p>
+                <p class="post-links"><a href="/blog/why-cross-entropy/">Read the notes &rarr;</a><a href="/blog/why-cross-entropy/Why_Cross-Entropy_lecture_notes.pdf">PDF (20 pages)</a><a href="https://youtu.be/MYZH3Em65Uk">Video</a></p>
             </article>
         </div>
     </main>
@@ -52,6 +58,6 @@
         <p>&copy; 2026 Sajad Abavisani. All rights reserved.</p>
     </footer>
 
-    <script src="/scripts/navigation.js?v=2.2" defer></script>
+    <script src="/scripts/navigation.js?v=2.3" defer></script>
 </body>
 </html>

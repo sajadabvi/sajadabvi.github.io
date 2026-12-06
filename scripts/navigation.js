@@ -98,7 +98,10 @@
       const normalizedCurrent = currentPath.replace(/\/$/, '') || '/';
       const normalizedLink = linkPath.replace(/\/$/, '') || '/';
       
-      if (normalizedCurrent === normalizedLink) {
+      // Section pages (e.g. a post under /blog/) also light up their tab
+      const inSection = normalizedLink !== '/' && normalizedCurrent.startsWith(normalizedLink + '/');
+
+      if (normalizedCurrent === normalizedLink || inSection) {
         link.classList.add('active');
       } else {
         link.classList.remove('active');
