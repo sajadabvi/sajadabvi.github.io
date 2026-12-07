@@ -42,7 +42,7 @@
             <a href="/resume.pdf" download class="mt-4 btn-primary" style="display: inline-block;">Download Resume (PDF)</a>
 
             <p style="margin-top: 1.25rem;">+1 (681) 209-6361 &nbsp;|&nbsp; <a href="mailto:s.abavisani@gatech.edu">s.abavisani@gatech.edu</a></p>
-            <p>U.S. permanent resident (green card holder) — no sponsorship required</p>
+            <p>U.S. permanent resident (green card holder); no sponsorship required</p>
 
             <h2>Summary</h2>
             <p>Ph.D. in Electrical &amp; Computer Engineering (Georgia Tech, 2026) specializing in causal inference and statistical modeling on noisy multichannel time series: telling true causes apart from correlated symptoms when data are sampled more slowly than the process that generates them. First-author papers at NeurIPS 2026 and ICLR 2023 (notable top 25%, oral). Builds end-to-end systems, including exact combinatorial solvers that scale to 100+ variables, transformers trained on ~1M simulated series, and LLM fine-tuning and evaluation pipelines, and holds every result to explicit baselines and negative controls.</p>
@@ -59,7 +59,7 @@
             <p><strong>RnR: causal discovery from noisy, slowly sampled time series</strong> (NeurIPS 2026)</p>
             <ul>
                 <li>Built RnR, a solver that takes the output of standard causal-discovery methods and corrects the errors slow sampling introduces (indirect influences that appear direct); raised edge F1 by 45% over four widely used methods.</li>
-                <li>Weights each input edge by reliability, so contradictory inputs yield the closest consistent causal graph instead of a failure; solved exactly, with a staged search that keeps runtime practical.</li>
+                <li>Weights each input edge by reliability, so contradictory inputs yield the closest consistent causal graph instead of a failure; solved exactly, with a staged search that keeps the solver fast enough for real fMRI data.</li>
                 <li>Applied it to brain-imaging time series from 311 subjects (patients vs. controls) with collaborators at Yale and the University of Virginia: found more directed group-difference connections than five standard methods, and tighter preprocessing raised cross-subject reproducibility (Jaccard overlap) from 0.31 to 0.46.</li>
                 <li>Audited the solver pipeline end to end, found and fixed silent correctness bugs, and added unit tests and a regression checklist that every new analysis pipeline must pass.</li>
             </ul>

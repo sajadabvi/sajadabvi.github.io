@@ -167,7 +167,7 @@
     <main id="main">
         <div class="content-section">
             <h1>Projects & Portfolio</h1>
-            <p style="color: #64748b; margin-bottom: 2rem;">Explore my research and technical projects showcasing innovations in machine learning, causal inference, agentic LLM systems, and computer vision. Click on any project to expand and view details.</p>
+            <p style="color: #64748b; margin-bottom: 2rem;">Research on causal discovery from slowly sampled time series, earlier work in computer vision and medical imaging, and engineering projects, several of them built on local LLMs. Click a project to expand it.</p>
 
             <h2 class="section-title">Research Projects</h2>
 
@@ -211,16 +211,14 @@
                 </div>
                 <div class="project-content">
                     <div class="project-description">
-                        <p>A two-level deep learning architecture for classifying healthy controls vs. schizophrenia patients directly from fMRI functional connectivity graphs — and critically, from the <em>multi-graph equivalence class</em> that RASL-based causal discovery produces for each subject.</p>
+                        <p>A classifier that separates healthy controls from schizophrenia patients using fMRI. For each subject, RASL-based causal discovery returns a whole set of causal graphs that fit the data equally well (an equivalence class). Instead of picking one representative graph, this model takes the entire set as its input. <strong>Status:</strong> in progress; no accuracy results yet.</p>
 
                         <p><strong>Architecture:</strong></p>
                         <ul style="margin-left: 2rem; margin-bottom: 1rem;">
-                            <li><strong>Graph encoder:</strong> BrainNetTransformer-style Graph Transformer encodes each candidate causal graph into a fixed-size embedding.</li>
-                            <li><strong>Set Transformer:</strong> Permutation-invariant aggregator over the variable-size set of candidate graphs per subject — a capability uniquely enabled by RASL's multi-solution output.</li>
-                            <li><strong>Diagnostic head:</strong> Binary classifier trained end-to-end, learning biomarkers that emerge only from the full equivalence class.</li>
+                            <li><strong>Graph encoder:</strong> a BrainNetTransformer-style graph transformer that turns each candidate causal graph into a fixed-size embedding.</li>
+                            <li><strong>Set Transformer:</strong> a permutation-invariant aggregator over the variable-size set of candidate graphs for each subject. This stage exists because RASL returns many graphs per subject.</li>
+                            <li><strong>Diagnostic head:</strong> a binary classifier trained end to end with the two stages above.</li>
                         </ul>
-
-                        <p>This is the first architecture to treat the causal equivalence class itself as a first-class input, rather than collapsing it to a single representative graph.</p>
                     </div>
                     <div class="project-figures">
                         <div class="figure-container">
@@ -242,23 +240,17 @@
                 </div>
                 <div class="project-content">
                     <div class="project-description">
-                        <p>This project tackles a critical and notoriously difficult problem in time-series analysis: learning true causal structures when data is measured much slower than the true underlying process (i.e., "undersampling"). This mismatch is common in fields like neuroscience—where fMRI scans are far slower than neural activity—and leads to standard causal learning methods producing misleading results.</p>
-                        
-                        <p>The core innovation of this work is a new algorithm, <strong>sRASL (Solver-based Rate-Agnostic Structure Learning)</strong>, which finds the true, fast-timescale causal graph without knowing the undersampling rate. This was achieved by skillfully reformulating the (NP-complete) search problem into a highly efficient constraint satisfaction problem. This approach demonstrates a strong command of Answer Set Programming (ASP), a sophisticated declarative logic framework used to solve complex combinatorial problems.</p>
-                        
-                        <p><strong>The project's mathematical rigor is showcased in two key areas:</strong></p>
+                        <p>Causal discovery methods for time series assume the data are sampled about as fast as the process that generates them. Often they are not: fMRI, for example, is sampled far more slowly than neural activity. This is called undersampling, and standard methods applied to undersampled data report misleading causal links.</p>
+
+                        <p>GRACE-C introduced <strong>sRASL</strong> (Solver-based Rate-Agnostic Structure Learning), which finds the fast-timescale causal graph without knowing the undersampling rate. The search is NP-complete; sRASL writes it as a constraint satisfaction problem in Answer Set Programming (ASP) and hands it to an off-the-shelf solver.</p>
+
                         <ul style="margin-left: 2rem; margin-bottom: 1rem;">
-                            <li><strong>Novel Constraints:</strong> The algorithm's speed does not come from a simple translation to ASP. It integrates novel theoretical insights, introducing new constraints based on the graph-theoretic properties of Strongly Connected Components (SCCs). This innovation prunes the search space exponentially, enabling massive performance gains.</li>
-                            <li><strong>Formal Guarantees:</strong> The method was formally proven to be correct and complete by showing it is a "direct encoding" of the undersampling problem, guaranteeing it finds the entire set of valid solutions.</li>
+                            <li><strong>Speed:</strong> most of it comes from new constraints based on the strongly connected components (SCCs) of the graph, which prune the search space exponentially.</li>
+                            <li><strong>Correctness:</strong> the encoding is proven correct and complete. It is a direct encoding of the undersampling problem, so it returns every graph consistent with the data.</li>
+                            <li><strong>Noise:</strong> an optimization mode returns the closest consistent graph when the measured graph has statistical errors and no graph fits it exactly.</li>
                         </ul>
-                        
-                        <p>Finally, the algorithm includes a robust optimization mode that handles real-world statistical noise, allowing it to find the 'closest' valid causal graph even when the input data is imperfect.</p>
-                        
-                        <p><strong>The results were a breakthrough in scalability, demonstrating:</strong></p>
-                        <ul style="margin-left: 2rem;">
-                            <li><strong>Speed:</strong> A speed-up of over three orders of magnitude (e.g., reducing a benchmark from ~1000 minutes to 6 seconds).</li>
-                            <li><strong>Scale:</strong> The ability to analyze graphs with over 100 nodes, a massive leap from the previous 6-node limit.</li>
-                        </ul>
+
+                        <p><strong>Results:</strong> a benchmark that took about 1,000 minutes (17 hours) now runs in 6 seconds, and the method handles graphs with more than 100 nodes, where the previous limit was 6.</p>
                     </div>
                     <div class="project-figures">
                         <div class="figure-container">
@@ -267,11 +259,11 @@
                         </div>
                         <div class="figure-container">
                             <img src="/images/gracec2.png" alt="Speed Comparison">
-                            <p class="figure-caption">Performance comparison showing GRACE-C's dramatic speed improvements.</p>
+                            <p class="figure-caption">Speed comparison between GRACE-C and earlier methods.</p>
                         </div>
                         <div class="figure-container">
                             <img src="/images/gracec3.png" alt="Performance Benchmark">
-                            <p class="figure-caption">Benchmark analysis of GRACE-C's computational efficiency with realistic graph structures. Alaysing graphs of up to 100 nodes. Previous methods were limited to 6 nodes.</p>
+                            <p class="figure-caption">Runtime on graphs with realistic structure, up to 100 nodes. Earlier methods were limited to 6 nodes.</p>
                         </div>
                     </div>
                     <div class="project-links">
@@ -289,32 +281,32 @@
                 </div>
                 <div class="project-content">
                     <div class="project-description">
-                        <p>This research challenges a fundamental assumption in data-driven science. The common belief is that to improve causal discovery, one must always measure a system faster. Our innovation was to formally prove this is incorrect: we show that new information can be gained by deliberately adding a slower measurement. This counter-intuitive <strong>"non-monotonic undersampling"</strong> phenomenon works because the slower timescale provides a different "perspective" on the system, helping to eliminate "causal illusions" (ambiguities) that exist at a single timescale.</p>
-                        
-                        <p>To operationalize this discovery, this project introduced the <strong>dRASL algorithm</strong>. This demonstrates advanced skills in Answer Set Programming (ASP), as dRASL is a novel generalization of our previous sRASL solver. Instead of just solving for one observed graph, dRASL is designed to find the joint equivalence class of causal structures consistent with multiple graphs from different timescales (e.g., H<sub>u</sub> and H<sub>v</sub>).</p>
-                        
-                        <p><strong>The mathematical rigor of this work is grounded in the formal conditions for non-monotonicity.</strong> We performed extensive computational experiments to validate the theory. The key results are:</p>
+                        <p>A common assumption in causal discovery is that the only way to get more informative data about a system's causal structure is to measure it faster. This paper shows the assumption is wrong. Adding a <em>slower</em> measurement of the same system can shrink the set of causal structures consistent with the data, because the slower timescale rules out some of the "causal illusions" that stay ambiguous at a single timescale. We call this non-monotonic undersampling.</p>
+
+                        <p>The algorithm is <strong>dRASL</strong>, a generalization of the sRASL solver from GRACE-C. Where sRASL solves for one observed graph, dRASL finds the causal structures consistent with several observed graphs at different timescales at once (for example H<sub>u</sub> and H<sub>v</sub>).</p>
+
+                        <p>What the simulations showed:</p>
                         <ul style="margin-left: 2rem; margin-bottom: 1rem;">
-                            <li><strong>It Works:</strong> We proved the phenomenon exists. In one example, adding a slower graph (G<sub>5</sub>) to an existing one (G<sub>4</sub>) reduced the equivalence class (the number of possible solutions) from 11 graphs to 3.</li>
-                            <li><strong>It's Common:</strong> This benefit is not a rare edge case. We found it occurs most frequently in sparse causal graphs—a property that aligns with the density of many real-world systems, such as brain or social networks.</li>
-                            <li><strong>It's Powerful:</strong> The "gain" from this method is significant, commonly reducing the solution space by 1-2 orders of magnitude (10x-100x), with some cases showing a 1000-fold reduction.</li>
+                            <li>In one example, adding a slower graph (G<sub>5</sub>) to an existing one (G<sub>4</sub>) cut the equivalence class from 11 graphs to 3.</li>
+                            <li>The gain appears most often in sparse causal graphs, and many real networks, such as brain and social networks, are sparse.</li>
+                            <li>Where it helps, it usually shrinks the solution space 10- to 100-fold, and in some cases 1,000-fold.</li>
                         </ul>
-                        
-                        <p>This research provides a new, low-cost path for improving causal discovery and shows that historical, slower-timescale data can be reused to gain new insights.</p>
+
+                        <p>Slower measurements are usually cheaper, and older recordings made at slower rates can be reused, so this is an inexpensive way to narrow down a causal structure.</p>
                     </div>
                     <div class="project-figures">
                        
                         <div class="figure-container">
                             <img src="/images/clearr_figure2_v1.svg" alt="Graph Properties Histogram">
-                            <p class="figure-caption">This figure illustrates why adding a slower measurement can be beneficial. (a) Monotonic Undersampling: This shows the standard intuition. The set of possible "true" graphs for a fast measurement (G<sup>5</sup>, orange) is fully contained within the set for a slower measurement (G<sup>6</sup>, blue). Combining them gives no new information. (b) Non-Monotonic Undersampling: This is the paper's key finding. The set of possible graphs for the fast measurement (H<sup>5</sup>, orange) and the slow measurement (H<sup>6</sup>, blue) only partially overlap. By finding the graphs that are consistent with both (the green intersection), we get a smaller, more refined set of solutions than either measurement could provide alone.</p>
+                            <p class="figure-caption">Why a slower measurement can help. (a) Monotonic undersampling: the graphs consistent with the faster measurement (G<sup>5</sup>, orange) all lie inside the set for the slower one (G<sup>6</sup>, blue), so combining them adds nothing. (b) Non-monotonic undersampling, the case the paper is about: the two sets (H<sup>5</sup>, orange; H<sup>6</sup>, blue) only partly overlap, and the graphs consistent with both (green) form a smaller set than either measurement gives on its own.</p>
                         </div>
                         <div class="figure-container">
                             <img src="/images/clearr_figure3.png" alt="Undersampling Impact Analysis">
-                            <p class="figure-caption">This figure answers the crucial question: "When is adding a slower measurement actually useful?" The charts map the properties of thousands of simulated "true" causal graphs, comparing their density (sparse-to-dense, on the x-axis) to their temporal complexity (how many "illusory" graphs they produce, on the y-axis). Left Panel (a): Shows the general distribution of all simulated graphs. Middle Panel (b): Isolates only the special graphs where adding a slower measurement successfully reduced ambiguity. Right Panel (c): This panel directly shows the difference and reveals the key insight. The "gain" (the red area) is not randomly scattered; it is systematically concentrated in sparse, low-density graphs (density ~0.2-0.4). The big-picture takeaway: This benefit is not just a theoretical curiosity. It is most effective for the exact types of sparse networks that scientists frequently study in the real world, such as brain or social networks.</p>
+                            <p class="figure-caption">When does a slower measurement help? Thousands of simulated causal graphs, plotted by density (x-axis) against how many indistinguishable graphs undersampling produces from them (y-axis). (a) All simulated graphs. (b) Only the graphs where adding a slower measurement reduced the ambiguity. (c) The difference between the two: the gain (red) is concentrated in sparse graphs, with density about 0.2 to 0.4.</p>
                         </div>
                         <div class="figure-container">
                             <img src="/images/clearr_figure4_v1.svg" alt="Performance Metrics">
-                            <p class="figure-caption">This figure quantifies the practical payoff of deliberately adding a slower measurement. The Y-axis measures the "information gain" on a logarithmic scale. A value of 2 means the number of possible "true" graphs is reduced 100-fold, and a value of 4 means a 10,000-fold reduction. Left Panel (The "True" System): This shows when the method works best. The highest gains (dark red spots) are overwhelmingly found when the true, underlying causal system is sparse (low density, ~0.1-0.25). Right Panel (The "Observed" System): This is the key insight for a scientist. It shows that even when your measured graph looks dense and complex (high density, ~0.7-0.8), it is very likely one of those sparse systems where this method provides a massive, exponential gain in understanding. The big picture: The benefit isn't small. For the right kind of problem—a sparse system that looks complex—adding a single, slower measurement can dramatically shrink the "search space" of possible explanations.</p>
+                            <p class="figure-caption">How large the gain is. The y-axis is the information gain on a log scale: 2 means the number of candidate graphs shrinks 100-fold, and 4 means 10,000-fold. Left, by the density of the true graph: the largest gains (dark red) occur when it is sparse (density about 0.1 to 0.25). Right, by the density of the observed, undersampled graph: observed graphs that look dense (about 0.7 to 0.8) often come from sparse true systems, which is where the gain is largest.</p>
                         </div>
                     </div>
                     <div class="project-links">
@@ -332,36 +324,30 @@
                 </div>
                 <div class="project-content">
                     <div class="project-description">
-                        <p><strong>Greedy AutoAugment: Efficient Data Augmentation Search</strong></p>
-                        
-                        <p>This project tackles a major bottleneck in modern deep learning: the extreme computational cost of finding optimal data augmentation policies. While AutoAugment proved that learning policies from data leads to state-of-the-art results, its reliance on a complex Reinforcement Learning (RL) controller to search an exponential search space makes it impractically expensive. This forces most researchers to re-use pre-trained policies on new datasets, which, as this paper shows, can actually hurt performance.</p>
-                        
-                        <p>Our <strong>Greedy AutoAugment (GAutoAugment)</strong> is an innovative solution that replaces this "black-box" RL approach with a highly efficient, transparent, and more effective search algorithm. This work demonstrates deep skills in algorithmic design, computational optimization, and complexity analysis.</p>
-                        
-                        <p><strong>Innovation and Mathematical Rigor</strong></p>
-                        <p>The core innovation is a greedy, layer-by-layer search that transforms the problem's complexity.</p>
+                        <p>AutoAugment learns data-augmentation policies from data and reached state-of-the-art accuracy, but its reinforcement-learning controller searches an exponentially large space and is very expensive to run. So most people reuse its published policies on new datasets, and this paper shows that doing so can hurt accuracy.</p>
+
+                        <p><strong>Greedy AutoAugment</strong> replaces the reinforcement-learning controller with a greedy breadth-first search:</p>
                         <ul style="margin-left: 2rem; margin-bottom: 1rem;">
-                            <li><strong>Algorithmic Redesign:</strong> We replaced the slow RL controller with a Greedy Breadth-First Search. The algorithm iteratively builds policies, starting with a single augmentation (layer 1) and evaluating all combinations. It then greedily selects the best-performing policy from that layer to serve as the base for the next layer of the search.</li>
-                            <li><strong>Search Space Transformation:</strong> The key mathematical insight was to decouple the search variables. Instead of searching for (technique, probability, and magnitude) simultaneously, we fixed the probability to 1 during the search. This single design choice, combined with the greedy search, fundamentally changed the computational complexity from an exponential growth (O(N<sup>l</sup>)) to a linear growth (O(N×k)).</li>
-                            <li><strong>Statistical Re-weighting:</strong> After the highly efficient search identifies the best policies, we re-introduce probabilities in a statistically sound manner. We use a Pareto distribution to assign higher selection probabilities to the policies that achieved higher accuracy during the search. This ensures that better policies are used more often during the final model training.</li>
+                            <li>Policies are built layer by layer. The search evaluates single augmentations first, keeps the best one, and uses it as the base for the next layer.</li>
+                            <li>During the search every augmentation is applied with probability 1, so only the technique and its magnitude are searched. Together with the greedy search, this makes the cost grow linearly (O(N×k)) instead of exponentially (O(N<sup>l</sup>)).</li>
+                            <li>After the search, probabilities come back in: a Pareto distribution gives the policies that scored higher during the search a higher chance of being applied in final training.</li>
                         </ul>
-                        
-                        <p><strong>Key Results</strong></p>
-                        <p>This algorithmic and mathematical rigor directly translated into superior performance.</p>
+
+                        <p><strong>Results:</strong></p>
                         <ul style="margin-left: 2rem;">
-                            <li><strong>Massive Efficiency:</strong> GAutoAugment finds better policies while using 360 times fewer computational resources than the original AutoAugment.</li>
-                            <li><strong>Superior Accuracy:</strong> By being efficient enough to find dataset-specific policies, GAutoAugment consistently improved accuracy across four datasets (Tiny ImageNet, CIFAR-10, CIFAR-100, and SVHN) and 11 different neural network architectures.</li>
-                            <li><strong>Solved Transferability:</strong> We demonstrated that transferring policies is sub-optimal. The "one-size-fits-all" AutoAugment policy decreased accuracy on Tiny ImageNet by 52% compared to manual augmentation, while our dataset-specific search increased accuracy by 25%.</li>
+                            <li>360 times fewer computational resources than AutoAugment.</li>
+                            <li>Better accuracy on four datasets (Tiny ImageNet, CIFAR-10, CIFAR-100 and SVHN) with 11 different network architectures.</li>
+                            <li>Reusing a policy from another dataset can backfire: on Tiny ImageNet, the published AutoAugment policy lowered accuracy by 52% compared with manual augmentation, while a policy searched on Tiny ImageNet itself raised it by 25%.</li>
                         </ul>
                     </div>
                     <div class="project-figures">
                         <div class="figure-container">
                             <img src="/images/autoaugment_fig1.jpeg" alt="AutoAugment Search Strategy">
-                            <p class="figure-caption">Greedy search strategy for discovering optimal augmentation policies.</p>
+                            <p class="figure-caption">The greedy search over augmentation policies.</p>
                         </div>
                         <div class="figure-container">
                             <img src="/images/autoaugment_fig2.png" alt="AutoAugment Algorithm Scheme">
-                            <p class="figure-caption">Results and benchmarking againt state-of-the-art methods.</p>
+                            <p class="figure-caption">Results compared with other augmentation methods.</p>
                         </div>
                     </div>
                     <div class="project-links">
@@ -379,23 +365,20 @@
                 </div>
                 <div class="project-content">
                     <div class="project-description">
-                        <p>During the COVID-19 pandemic, healthcare systems faced two critical bottlenecks: a shortage of diagnostic tests and a shortage of expert radiologists to interpret CT scans. This project tackled both problems by developing a novel deep learning architecture, <strong>DECAPS (Detail-Oriented Capsule Networks)</strong>, designed to automate COVID-19 diagnosis from CT scans with superhuman accuracy, even when trained on scarce data.</p>
-                        
-                        <p>This work demonstrates advanced skills in algorithmic design, generative modeling, and deep learning theory. Our innovations were:</p>
-                        
-                        <p><strong>Novel Architecture (DECAPS):</strong> We didn't just use a standard CNN. We built our solution on Capsule Networks to better model the part-whole spatial relationships in a CT scan. We fundamentally improved the architecture by introducing:</p>
+                        <p>Early in the COVID-19 pandemic, diagnostic tests were scarce and there were not enough radiologists to read CT scans quickly. <strong>DECAPS</strong> (Detail-Oriented Capsule Networks) is a deep-learning model that diagnoses COVID-19 from CT scans and is designed to train on little data.</p>
+
+                        <p>It is built on capsule networks, which model part-whole spatial relationships in an image, and adds three things:</p>
                         <ul style="margin-left: 2rem; margin-bottom: 1rem;">
-                            <li><strong>Inverted Dynamic Routing (IDR):</strong> A new, top-down routing mechanism that forces lower-level capsules to compete for the attention of higher-level ones. This rigorously-designed algorithm proved more stable and was crucial for filtering out noise from non-descriptive regions of the lung.</li>
-                            <li><strong>"Peekaboo" Training:</strong> A novel, self-guided training procedure. The model uses its own activation maps to identify a region of interest (ROI). It then crops the ROI to force the network to learn fine-grained details, and drops (removes) the ROI to force the network to find all relevant disease features, not just the most obvious one.</li>
-                            <li><strong>Generative Data Augmentation:</strong> To solve the critical "data scarcity" problem, we employed conditional Generative Adversarial Networks (cGANs). We used a pix2pix model to learn the distribution of COVID-19 features and generate hundreds of realistic, synthetic CT scan "deep fakes," which were vetted by our collaborating radiologists.</li>
+                            <li><strong>Inverted dynamic routing:</strong> a top-down routing scheme in which lower-level capsules compete for the attention of higher-level ones. It made training more stable and keeps information from non-descriptive regions of the lung from passing through.</li>
+                            <li><strong>"Peekaboo" training:</strong> the model uses its own activation maps to find a region of interest, then crops it, so the network learns fine detail, and drops it, so the network has to find the other disease features as well.</li>
+                            <li><strong>GAN augmentation:</strong> a conditional GAN (pix2pix) generated hundreds of synthetic CT scans to make up for the scarce training data, and the collaborating radiologists checked them.</li>
                         </ul>
-                        
-                        <p><strong>Key Results</strong></p>
-                        <p>Our approach was a resounding success, demonstrating a clear path to augmenting clinical experts.</p>
+
+                        <p><strong>Results:</strong></p>
                         <ul style="margin-left: 2rem;">
-                            <li><strong>State-of-the-Art Performance:</strong> The final DECAPS model achieved 96.1% AUC, significantly outperforming standard, powerful architectures like ResNet50, Inception-v3, and DenseNet121.</li>
-                            <li><strong>Superhuman Accuracy:</strong> The model was benchmarked against three experienced, well-trained thoracic radiologists. On a high-quality, curated test set, DECAPS significantly outperformed all three human experts, achieving 98% AUC.</li>
-                            <li><strong>Interpretable & Collaborative:</strong> The model generates Head Activation Maps (HAMs) to visualize exactly what regions it used to make its diagnosis. The clinical utility was so high that in one case, a radiologist revised their initial diagnosis after seeing the features our AI had highlighted.</li>
+                            <li>96.1% AUC, with 84.3% precision and 91.5% recall, ahead of ResNet50, Inception-v3 and DenseNet121.</li>
+                            <li>Compared with three experienced thoracic radiologists, it caught more cases at the same false-positive rate (95% vs. 85% true-positive rate). The paper notes that larger datasets are needed to confirm this.</li>
+                            <li>Head activation maps show which regions drove each diagnosis. In one case, a radiologist revised a diagnosis after seeing the regions the model had highlighted.</li>
                         </ul>
                     </div>
                     <div class="project-figures">
@@ -405,7 +388,7 @@
                         </div>
                         <div class="figure-container">
                             <img src="/images/decaps_fig2.png" alt="Performance Results">
-                            <p class="figure-caption">Diagnostic performance metrics showing radiologist-level accuracy.</p>
+                            <p class="figure-caption">Diagnostic performance of DECAPS compared with the radiologists.</p>
                         </div>
                     </div>
                     <div class="project-links">
@@ -423,19 +406,19 @@
                 </div>
                 <div class="project-content">
                     <div class="project-description">
-                        <p>This line of work confronts one of neuroimaging's toughest challenges — recovering the true causal structure from undersampled, noisy time series data. It began with the preprint <em>"Piecing Together the Causal Puzzle"</em> (Highway to Causality), which showed that ASP-based solvers could rigorously explore and prune the space of candidate causal graphs on real fMRI data. The latest evolution of this work is <strong>RnR (Rock 'n' RASL)</strong>, a meta-solver <strong>accepted at NeurIPS 2026</strong>.</p>
+                        <p>This line of work recovers causal structure from noisy time series that are sampled more slowly than the process behind them, such as fMRI. It began with the preprint <em>"Piecing Together the Causal Puzzle"</em> (Highway to Causality), which used ASP solvers to search and prune the space of candidate causal graphs on real fMRI data. The current version is <strong>RnR (Rock 'n' RASL)</strong>, <strong>accepted at NeurIPS 2026</strong>.</p>
 
-                        <p>RnR plugs into the output of <em>any</em> causal discovery algorithm (PCMCI, FASK, MVGC, GIMME, etc.) and refines it by explicitly modeling undersampling effects via ASP, achieving globally optimal solutions while scaling to realistic graph sizes.</p>
+                        <p>RnR takes the output of any causal discovery method (PCMCI, FASK, MVGC, GIMME and others), models what undersampling does to it, and uses ASP to find the globally optimal corrected graph.</p>
 
                         <p><strong>Technical highlights:</strong></p>
                         <ul style="margin-left: 2rem; margin-bottom: 1rem;">
-                            <li><strong>Grounding complexity O(n³·u):</strong> Polynomial growth in graph size and undersampling rate — no exponential blowup.</li>
+                            <li><strong>Grounding complexity O(n³·u):</strong> grows polynomially, not exponentially, in graph size and undersampling rate.</li>
                             <li><strong>SCC decomposition:</strong> Reduces per-component search from 2<sup>(n²)</sup> to 2<sup>(s²)</sup>, giving linear scaling across components (~4 orders of magnitude reduction in search space for typical graphs).</li>
                             <li><strong>Parallel CDNL search:</strong> 15 parallel Clingo threads with the Crafty heuristic.</li>
-                            <li><strong>Three-stage lexicographic optimization</strong> within a single solve call: density → latent structure → edge orientation, preserving global optimality guarantees at every stage.</li>
+                            <li><strong>Three-stage lexicographic optimization</strong> in a single solve call (density, then latent structure, then edge orientation), with global optimality preserved at each stage.</li>
                         </ul>
 
-                        <p><strong>Results:</strong> <strong>45% higher edge F1</strong> than the four methods whose output it refines. Robust performance on simulated fMRI data, accurately preserving the BOLD signal across varying undersampling rates.</p>
+                        <p><strong>Results:</strong> <strong>45% higher edge F1</strong> than the four methods whose output it refines.</p>
 
                         <p><strong>Application to schizophrenia (under review at Network Neuroscience).</strong> On resting-state fMRI from the multi-site FBIRN study (311 subjects, patients and controls), RnR recovered substantially more group-differentiating directed connections than five single-timescale estimators. Instead of a single graph it returns every graph consistent with the data, each tagged with the sampling rate that would produce it, and labels each recovered direction as stable across those rates or timescale-dependent. An audit of the preprocessing step raised the cross-subject reproducibility of the estimated graphs (Jaccard overlap) from 0.31 to 0.46.</p>
                     </div>
@@ -469,9 +452,8 @@
                 </div>
                 <div class="project-content">
                     <div class="project-description">
-                        <p>This project introduces ION-C, a computationally efficient algorithm that builds a single, unified causal model from separate, partially overlapping datasets. We solved a major scalability problem with the original "ION" algorithm, which was unusable on graphs with more than 6 nodes</p>
-                        <p>Our key achievement was reformulating the problem using Answer Set Programming (ASP), creating a new method that is provably sound and complete. We successfully scaled this new algorithm to graphs with up to 25 nodes.</p>
-                        <p> Simulation results showed extremely high accuracy: causal links that appeared in ≥90% of solutions were 99.55% accurate to the ground truth. We also demonstrated a real-world application on European Social Survey data, where ION-C successfully identified a plausible causal connection between two variables that were never measured together in the same survey.</p>
+                        <p><strong>ION-C</strong> builds one causal model from separate datasets that each measure a different, partly overlapping set of variables. It reformulates the earlier ION algorithm, which could not handle graphs with more than 6 nodes, in Answer Set Programming (ASP). The new method is provably sound and complete and scales to graphs with up to 25 nodes.</p>
+                        <p>In simulation, causal links that appeared in at least 90% of solutions matched the ground truth 99.55% of the time. On European Social Survey data, ION-C found a plausible causal link between two variables that were never measured in the same survey.</p>
                         <p><strong>Status:</strong> under review at ICLR 2027 (preprint on arXiv, 2024).</p>
                     </div>
                     <div class="project-figures">
@@ -497,26 +479,26 @@
                 </div>
                 <div class="project-content">
                     <div class="project-description">
-                        <p><strong>Morning Brief</strong> is an agentic pipeline that researches a live equity portfolio every trading day and delivers a digest before the market opens — entirely on a headless Apple-silicon home server, with no paid data feeds and no holdings data ever leaving the machine. The intelligence comes from a <strong>council of local LLMs</strong> served by Ollama, with a closed-source model available as a chairman for open-ended questions.</p>
+                        <p><strong>Morning Brief</strong> is an agentic pipeline that researches a live equity portfolio every trading day and delivers a digest before the market opens. It runs entirely on a headless Apple-silicon home server, with no paid data feeds and no holdings data ever leaving the machine. The intelligence comes from a <strong>council of local LLMs</strong> served by Ollama, with a closed-source model available as a chairman for open-ended questions.</p>
 
                         <p><strong>Seven checkpointed stages, bounded context by construction:</strong></p>
                         <ul style="margin-left: 2rem; margin-bottom: 1rem;">
-                            <li><strong>1 · Market</strong> — portfolio quotes plus gold, silver, the 10-year Treasury yield, and bitcoin via yfinance, with configurable significant-move thresholds. No LLM.</li>
-                            <li><strong>2 · News</strong> — Google News RSS per holding, sector, macro asset, and market-wide; deduplicated and snippet-trimmed. No LLM.</li>
-                            <li><strong>3 · Council filter</strong> — every article is judged twice: <strong>Gemma 4</strong> triages each one in its own ~500-character prompt (tuned for recall), then <strong>Qwen3.5-122B</strong> re-judges the survivors in one bounded batch (tuned for precision). An article is "material" only if both models agree.</li>
-                            <li><strong>4 · Summarize</strong> — a short brief per ticker or asset from at most eight filtered articles; skipped when the day is quiet.</li>
-                            <li><strong>5 · Calendar</strong> — earnings and report dates extracted per holding and written as all-day events to a synced Google calendar, deduplicated by a <code>[MB]</code> marker.</li>
-                            <li><strong>6 · Digest</strong> — headline and closing composed from the briefs alone; the model never sees the raw articles.</li>
-                            <li><strong>7 · Send</strong> — email through Mail.app (no stored credentials) with a best-effort Telegram short form. No LLM.</li>
+                            <li><strong>1 · Market</strong>: portfolio quotes plus gold, silver, the 10-year Treasury yield, and bitcoin via yfinance, with configurable significant-move thresholds. No LLM.</li>
+                            <li><strong>2 · News</strong>: Google News RSS per holding, sector, macro asset, and market-wide; deduplicated and snippet-trimmed. No LLM.</li>
+                            <li><strong>3 · Council filter</strong>: every article is judged twice: <strong>Gemma 4</strong> triages each one in its own ~500-character prompt (tuned for recall), then <strong>Qwen3.5-122B</strong> re-judges the survivors in one bounded batch (tuned for precision). An article is "material" only if both models agree.</li>
+                            <li><strong>4 · Summarize</strong>: a short brief per ticker or asset from at most eight filtered articles; skipped when the day is quiet.</li>
+                            <li><strong>5 · Calendar</strong>: earnings and report dates extracted per holding and written as all-day events to a synced Google calendar, deduplicated by a <code>[MB]</code> marker.</li>
+                            <li><strong>6 · Digest</strong>: headline and closing composed from the briefs alone; the model never sees the raw articles.</li>
+                            <li><strong>7 · Send</strong>: email through Mail.app (no stored credentials) with a best-effort Telegram short form. No LLM.</li>
                         </ul>
 
                         <p>Every stage writes <code>state/runs/&lt;date&gt;/&lt;stage&gt;.json</code>, so a crash, reboot, or Ollama hiccup resumes from the first incomplete stage without re-spending LLM time. A failed quote, feed, or judgment drops that one item, never the run. Scheduling lives in <strong>OpenClaw cron</strong>: a 4:15 AM ET run on trading days (exits immediately on NYSE holidays), a 7:45 AM safety net that resends the digest only if it was composed but never delivered, and a Monday week-ahead email.</p>
 
                         <p><strong>The council service.</strong> A companion project extends <em>karpathy/llm-council</em> into a hybrid council: two local models answer independently, then anonymously review and rank each other's responses, and a closed-source chairman (GPT-5.5) synthesizes the final decision. It is served as an OpenAI-compatible FastAPI endpoint (model id <code>council</code>) and registered as a model provider in OpenClaw, so any agent can request a deliberated answer as if it were a single model.</p>
 
-                        <p><strong>Portfolio research agent.</strong> Before the daily pipeline, the same local stack (Qwen3.5-122B through OpenClaw, with web-search tools) researched a 40-position portfolio end to end: per-holding reports covering business model, valuation multiples, catalysts, risks, and analyst targets; a portfolio-level sector and concentration review; and a 40-to-15 position rebalancing roadmap under a value-based growth framework — published as a linked Obsidian wiki.</p>
+                        <p><strong>Portfolio research agent.</strong> Before the daily pipeline, the same local stack (Qwen3.5-122B through OpenClaw, with web-search tools) researched a 40-position portfolio end to end: per-holding reports covering business model, valuation multiples, catalysts, risks, and analyst targets; a portfolio-level sector and concentration review; and a 40-to-15 position rebalancing roadmap under a value-based growth framework, published as a linked Obsidian wiki.</p>
 
-                        <p><strong>Signal, not volume.</strong> On a typical day the council reads a few hundred headlines and lets a fraction through — on September 23, 2026 it scanned 220 and passed 52 — and the digest reports that ratio up front so the reader knows how much noise was removed before they read a word.</p>
+                        <p><strong>How much gets through.</strong> On a typical day the council reads a few hundred headlines and passes a fraction of them (on September 23, 2026 it scanned 220 and passed 52). The digest reports that ratio at the top.</p>
 
                         <p><strong>Stack:</strong> Python 3.10+, Ollama (Qwen3.5-122B, Gemma 4), OpenClaw agent runtime, yfinance, Google News RSS, FastAPI, httpx, AppleScript for Mail and Calendar, Telegram Bot API, uv.</p>
                     </div>
@@ -547,7 +529,7 @@
                 </div>
                 <div class="project-content">
                     <div class="project-description">
-                        <p>Running 100B-parameter models on a laptop-class machine makes memory the scarce resource, and Ollama exposes very little of what is happening. <strong>Local LLM Monitor</strong> is a native macOS dashboard (AppKit with a local WebKit view, no Electron, no web service) that stays open while agents work and answers the questions that matter: which models are loaded, how much unified memory they hold, whether the machine is under memory pressure, and what the agents are doing right now.</p>
+                        <p>Running 100B-parameter models on a laptop-class machine makes memory the scarce resource, and Ollama exposes very little of what is happening. <strong>Local LLM Monitor</strong> is a native macOS dashboard (AppKit with a local WebKit view, no Electron, no web service) that stays open while agents work and answers four questions: which models are loaded, how much unified memory they hold, whether the machine is under memory pressure, and what the agents are doing right now.</p>
 
                         <p><strong>What it measures automatically:</strong></p>
                         <ul style="margin-left: 2rem; margin-bottom: 1rem;">
@@ -556,9 +538,9 @@
                             <li>A 30-minute activity timeline with inference start/idle transitions inferred from runner CPU.</li>
                         </ul>
 
-                        <p><strong>Exact telemetry without reading prompts.</strong> A metadata-only streaming proxy on port 11435 sits in front of Ollama and records request timing, prompt and evaluation token counts, context use, and token rate — never the prompts, messages, or generated text. Optional headers let an agent tag requests with task, agent, and parent IDs, and a bundled <code>monitorctl</code> CLI publishes scheduled jobs, tasks, sub-agents, and tool activity as newline-delimited JSON events that the dashboard renders as an agent tree.</p>
+                        <p><strong>Exact telemetry without reading prompts.</strong> A metadata-only streaming proxy on port 11435 sits in front of Ollama and records request timing, prompt and evaluation token counts, context use, and token rate. It never records the prompts, messages, or generated text. Optional headers let an agent tag requests with task, agent, and parent IDs, and a bundled <code>monitorctl</code> CLI publishes scheduled jobs, tasks, sub-agents, and tool activity as newline-delimited JSON events that the dashboard renders as an agent tree.</p>
 
-                        <p>Every value is labeled by provenance — <strong>Measured</strong> (native counters or proxy metadata), <strong>Reported</strong> (returned by Ollama), <strong>Inferred</strong> (estimated from CPU), or <strong>Unavailable</strong> — so the dashboard never shows a misleading zero for something the source does not expose.</p>
+                        <p>Every value is labeled by where it came from: <strong>Measured</strong> (native counters or proxy metadata), <strong>Reported</strong> (returned by Ollama), <strong>Inferred</strong> (estimated from CPU), or <strong>Unavailable</strong>. That way the dashboard never shows a misleading zero for something the source does not expose.</p>
 
                         <p><strong>Stack:</strong> Objective-C/AppKit, WebKit, JavaScript, Python, Ollama HTTP API, macOS process and memory counters; dependency-free at runtime, built with the Apple Command Line Tools for macOS 13+.</p>
                     </div>
@@ -582,18 +564,18 @@
                 </div>
                 <div class="project-content">
                     <div class="project-description">
-                        <p>The gunfolds RASL algorithm efficiently enumerates <em>all</em> causal-timescale graphs consistent with an observed undersampled time series. In practice, this equivalence class often contains dozens of candidates — choosing among them traditionally requires domain knowledge or expensive additional constraints. <strong>llm-causal-select</strong> replaces that manual step with a learned LLM-based selector.</p>
+                        <p>The gunfolds RASL algorithm efficiently enumerates <em>all</em> causal-timescale graphs consistent with an observed undersampled time series. In practice this equivalence class often holds dozens of candidates, and choosing among them usually takes domain knowledge or extra constraints. <strong>llm-causal-select</strong> trains an LLM to make that choice. <strong>Status:</strong> in progress; no accuracy results yet.</p>
 
                         <p><strong>Approach:</strong></p>
                         <ul style="margin-left: 2rem; margin-bottom: 1rem;">
-                            <li><strong>Fine-tuned Mistral-7B-Instruct</strong> (also supports Llama-3-8B) with <strong>LoRA / QLoRA</strong> on synthetic training examples generated by gunfolds' own causal simulator. No public dataset covers this task — every training example is produced from the same ground-truth simulator used in the RnR work, making the fine-tuning genuinely domain-specific.</li>
+                            <li><strong>Fine-tuned Mistral-7B-Instruct</strong> (also supports Llama-3-8B) with <strong>LoRA / QLoRA</strong> on synthetic training examples generated by gunfolds' own causal simulator. No public dataset covers this task, so every training example comes from the same ground-truth simulator used in the RnR work.</li>
                             <li><strong>4-bit quantization</strong> via bitsandbytes NF4, allowing 7B-scale training on a single 24GB GPU.</li>
                             <li><strong>PEFT + instruction tuning</strong> with custom prompt masking in the PyTorch Dataset, so loss is computed only on the target completion.</li>
-                            <li><strong>HuggingFace Transformers + Accelerate</strong> training stack, with a clean YAML-config + dataclasses architecture.</li>
+                            <li><strong>HuggingFace Transformers + Accelerate</strong> training stack, configured with YAML files and dataclasses.</li>
                             <li><strong>Evaluation metrics:</strong> SHD, edge-F1, top-1 selection accuracy against held-out ground-truth graphs.</li>
                         </ul>
 
-                        <p>At inference time the LLM reads the observed undersampled graph and the RASL candidate list, then outputs the most likely ground-truth DAG — acting as a learned prior over the equivalence class and a drop-in complement to gunfolds' <code>drasl()</code>.</p>
+                        <p>At inference time the LLM reads the observed undersampled graph and the RASL candidate list, then outputs the most likely ground-truth DAG. It works as a learned prior over the equivalence class and runs directly on the output of gunfolds' <code>drasl()</code>.</p>
                     </div>
                     <div class="project-figures">
                         <div class="figure-container">
@@ -610,35 +592,35 @@
             <!-- Quantfolio -->
             <div class="project-card" id="project-quantfolio">
                 <div class="project-header">
-                    <h3 class="project-title">Quantfolio: Quantitative Portfolio Intelligence Platform</h3>
+                    <h3 class="project-title">Quantfolio: Portfolio Signal Engine</h3>
                     <span class="project-toggle">▼</span>
                 </div>
                 <div class="project-content">
                     <div class="project-description">
-                        <p><strong>Quantfolio</strong> is a portfolio-aware signal engine for the terminal: it watches your holdings and surfaces only the news that changes your decisions — ranked, filtered, and quiet. Not a dashboard. Not a feed. A three-tier attention system designed around how traders actually process information.</p>
+                        <p><strong>Quantfolio</strong> is a command-line tool that watches the holdings in a portfolio and passes on only the news likely to change a decision about them. News is scored on four axes and delivered in three tiers, from a once-a-day brief to rare push alerts.</p>
 
                         <p><strong>Three attention tiers:</strong></p>
                         <ul style="margin-left: 2rem; margin-bottom: 1rem;">
-                            <li><strong>Morning brief</strong> — exactly 3 ranked signals with a 1–2 sentence synthesis (Claude API or rule-based fallback). Run once at market open.</li>
-                            <li><strong>Hourly digest</strong> — silent terminal output of deltas during market hours. No push unless threshold crossed.</li>
-                            <li><strong>Push-now</strong> — rare, rate-limited (default 2/day). Earnings miss on held position, trading halt, M&amp;A, FDA ruling, analyst revision above threshold. Delivered via ntfy.sh (phone, no account needed) or macOS desktop notification.</li>
+                            <li><strong>Morning brief</strong>: exactly 3 ranked signals with a 1–2 sentence synthesis (Claude API or rule-based fallback). Run once at market open.</li>
+                            <li><strong>Hourly digest</strong>: silent terminal output of deltas during market hours. No push unless threshold crossed.</li>
+                            <li><strong>Push-now</strong>: rare, rate-limited (default 2/day). Earnings miss on held position, trading halt, M&amp;A, FDA ruling, analyst revision above threshold. Delivered via ntfy.sh (phone, no account needed) or macOS desktop notification.</li>
                         </ul>
 
                         <p><strong>4-axis scoring pipeline:</strong></p>
                         <ul style="margin-left: 2rem; margin-bottom: 1rem;">
-                            <li><strong>Materiality</strong> — keyword rubric (earnings, FDA, halt, M&amp;A…) × source tier (Reuters/Bloomberg > Yahoo Finance > Google News).</li>
-                            <li><strong>Portfolio impact</strong> — score multiplied by position weight. A 40% holding on the same event scores 2.2× a 2% holding. Unheld tickers attenuated to 0.4×.</li>
-                            <li><strong>Novelty</strong> — SHA-256 dedup on normalized title + source. Prevents yesterday's story resurfacing regardless of minor edits.</li>
-                            <li><strong>Urgency</strong> — keyword boost for time-sensitive language (tonight, breaking, halted).</li>
+                            <li><strong>Materiality</strong>: keyword rubric (earnings, FDA, halt, M&amp;A…) × source tier (Reuters/Bloomberg > Yahoo Finance > Google News).</li>
+                            <li><strong>Portfolio impact</strong>: score multiplied by position weight. A 40% holding on the same event scores 2.2× a 2% holding. Unheld tickers attenuated to 0.4×.</li>
+                            <li><strong>Novelty</strong>: SHA-256 dedup on normalized title + source. Prevents yesterday's story resurfacing regardless of minor edits.</li>
+                            <li><strong>Urgency</strong>: keyword boost for time-sensitive language (tonight, breaking, halted).</li>
                         </ul>
 
                         <p><strong>Additional features:</strong></p>
                         <ul style="margin-left: 2rem; margin-bottom: 1rem;">
-                            <li><strong>SQLite persistence</strong> — positions, seen headlines, and signal log with user ratings stored at <code>~/.quantfolio/quantfolio.db</code>.</li>
-                            <li><strong>Theme graph</strong> — 20 curated sector themes (AI, semis, defense, space…) in YAML. When a theme trends but you hold none of its members, brief surfaces proxy ETFs.</li>
-                            <li><strong>Journal command</strong> — interactively rate signals as useful/noise; structures feedback for future weight tuning.</li>
-                            <li><strong>Zero-config brokerage import</strong> — auto-maps Fidelity, E*TRADE, Schwab, IBKR CSV exports.</li>
-                            <li><strong>cron/launchd templates</strong> — deploy/ directory ships ready-to-use automation for macOS.</li>
+                            <li><strong>SQLite persistence</strong>: positions, seen headlines, and signal log with user ratings stored at <code>~/.quantfolio/quantfolio.db</code>.</li>
+                            <li><strong>Theme graph</strong>: 20 curated sector themes (AI, semis, defense, space…) in YAML. When a theme trends but you hold none of its members, brief surfaces proxy ETFs.</li>
+                            <li><strong>Journal command</strong>: interactively rate signals as useful/noise; structures feedback for future weight tuning.</li>
+                            <li><strong>Zero-config brokerage import</strong>: auto-maps Fidelity, E*TRADE, Schwab, IBKR CSV exports.</li>
+                            <li><strong>cron/launchd templates</strong>: deploy/ directory ships ready-to-use automation for macOS.</li>
                         </ul>
 
                         <p><strong>Stack:</strong> Python 3.10+, yfinance, feedparser, rich, PyYAML, SQLite, Anthropic SDK (optional), ntfy.sh, osascript. Fully installable package (<code>pyproject.toml</code>) with unit tests for the scoring and novelty modules.</p>
@@ -690,7 +672,7 @@
                 </div>
                 <div class="project-content">
                     <div class="project-description">
-                        <p>Worked on integrating Llama 3 with knowledge graphs to improve logical reasoning and problem-solving in AI models. This project explores how structured knowledge can enhance the reasoning capabilities of large language models for complex problem-solving tasks.</p>
+                        <p>Course project at Georgia Tech: connected an open-source Llama 3 model to knowledge graphs through multi-hop retrieval, to improve its logical reasoning on riddle-solving tasks.</p>
                     </div>
                 </div>
             </div>
@@ -703,7 +685,7 @@
                 </div>
                 <div class="project-content">
                     <div class="project-description">
-                        <p>Trained GANs to augment and improve the classification of street signs under diverse weather conditions using multimodal inputs (image & text). This approach enhances the robustness of autonomous vehicle perception systems.</p>
+                        <p>Course project: trained GANs on image and text inputs to augment street-sign datasets, so a sign classifier holds up better in bad weather.</p>
                     </div>
                 </div>
             </div>
@@ -716,7 +698,7 @@
                 </div>
                 <div class="project-content">
                     <div class="project-description">
-                        <p>Developed a contrastive learning framework with a topology loss term to reduce texture bias in CNNs, improving generalization in vision tasks. This method encourages networks to learn more robust shape-based representations.</p>
+                        <p>Course project: a contrastive self-supervised learning framework with a topology loss term that reduces the texture bias of CNNs and pushes them to rely more on shape.</p>
                     </div>
                 </div>
             </div>
@@ -729,7 +711,7 @@
                 </div>
                 <div class="project-content">
                     <div class="project-description">
-                        <p>Built neural networks (PhICNet) to predict physical systems governed by PDEs, integrating multimodal physics and image data for enhanced spatio-temporal forecasting. This approach combines physics-informed learning with computer vision.</p>
+                        <p>Course project: neural networks (PhICNet) that predict physical systems governed by partial differential equations, combining physics constraints with image data for spatio-temporal forecasting.</p>
                     </div>
                 </div>
             </div>
@@ -742,7 +724,7 @@
                 </div>
                 <div class="project-content">
                     <div class="project-description">
-                        <p>Designed an eye-tracking device from scratch using C#.NET, OpenCV, Emgu, and AForge libraries. Achieved high-accuracy gaze detection for real-time applications including assistive technology and human-computer interaction.</p>
+                        <p>Built an eye-tracking device from scratch in C#/.NET with OpenCV, Emgu CV and AForge, for real-time gaze detection in assistive technology and human-computer interaction.</p>
                     </div>
                 </div>
             </div>

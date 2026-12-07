@@ -41,12 +41,9 @@ To test the website locally:
 - `/index.html` - Homepage (includes research & publications list)
 - `/projects/` - Project portfolio
 - `/resume/` - CV and resume
-- `/skills/` - Technical skills
-- `/blog/` - Blog posts
+- `/blog/` - Blog posts (each post in `/blog/<slug>/`)
 - `/contact/` - Contact information
-- `/media/` - Media appearances and talks
 - `/photography/` - Photography portfolio
-- `/teaching/` - Teaching and mentorship
 
 ## Deployment
 
