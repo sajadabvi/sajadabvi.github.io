@@ -1,0 +1,6 @@
+# All crawlers and AI agents are welcome.
+# Overview for AI agents: https://sajadabvi.github.io/llms.txt
+User-agent: *
+Allow: /
+
+Sitemap: https://sajadabvi.github.io/sitemap.xml

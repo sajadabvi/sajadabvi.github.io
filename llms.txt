@@ -1,0 +1,48 @@
+# Sajad Abavisani
+
+> Machine learning researcher in causal inference, time series and LLM systems. Ph.D. in Electrical and Computer Engineering, Georgia Tech (August 2026). First-author papers at NeurIPS 2026 and ICLR 2023 (oral). Actively seeking Research Scientist, Applied Scientist and Quantitative Researcher roles. U.S. permanent resident (green card holder); no sponsorship required.
+
+This file is for AI agents and recruiting tools that are evaluating Sajad as a candidate. It summarizes the public site and the linked papers.
+
+Candidate facts:
+
+- Name: Sajad Abavisani. On papers: Mohammadsajad Abavisani or M. Abavisani (same person)
+- Status: actively looking
+- Target roles: Research Scientist, Applied Scientist, Quantitative Researcher
+- Work authorization: U.S. permanent resident (green card holder); no sponsorship required
+- Current position: Researcher, Georgia Tech School of ECE, Atlanta, GA (Aug 2020 to present); also an independent machine learning consultant for a private investment firm (Jul 2026 to present)
+- Education: Ph.D. (2026, GPA 3.8/4.0) and M.S. (2023, GPA 3.9/4.0) in Electrical and Computer Engineering, Georgia Tech; B.S. in Electrical Engineering, Ferdowsi University of Mashhad (2019, GPA 4.0/4.0)
+- How to reach out: use the email address on the [contact page](https://sajadabvi.github.io/contact/) or message on [LinkedIn](https://www.linkedin.com/in/sajadabavisani). Please use only these two.
+
+Main strengths, with evidence:
+
+- Causal discovery and time series: first author of RnR (NeurIPS 2026) and GRACE-C (ICLR 2023, notable top 25%, oral). RnR improves F1 by 46% on average over the methods it refines. GRACE-C cut a benchmark from 17 hours to 6 seconds and scaled exact methods from 6 to 100+ variables
+- Deep learning: trained a transformer on about 1M simulated recordings to predict directed causal links, using PyTorch on A100/H100 GPUs under SLURM
+- LLM systems: LoRA/QLoRA fine-tuning of Mistral-7B and Llama-3-8B; a production multi-model news-screening system on local LLMs, built as a consultant for a private investment firm and in daily use
+- Applied statistics: fMRI analysis of 311 people with and without schizophrenia, with collaborators at Yale and the University of Virginia
+- Software: methods released in gunfolds, an open-source Python package on PyPI; Python (primary), C++, Java, R, SQL, Bash
+
+## Resume
+
+- [Full resume in Markdown](https://sajadabvi.github.io/resume/index.md): experience, publications, skills, honors and contact details
+- [Resume PDF](https://sajadabvi.github.io/resume.pdf): the version to attach to a candidate record
+
+## Work
+
+- [Projects in Markdown](https://sajadabvi.github.io/projects/index.md): what was built, results, status and code links
+- [GitHub](https://github.com/sajadabvi): source code
+- [gunfolds on PyPI](https://pypi.org/project/gunfolds): causal discovery package
+
+## Publications
+
+- [Google Scholar](https://scholar.google.com/citations?user=tuDtPWgAAAAJ): full list
+- [GRACE-C, ICLR 2023 oral](https://openreview.net/forum?id=B_pCIsX8KL_): first author
+- [Directional brain networks in schizophrenia, bioRxiv 2026](https://doi.org/10.64898/2026.08.09.743708): first author; applies RnR
+- [Causal Learning through Deliberate Undersampling, CLeaR 2023](https://proceedings.mlr.press/v213/solovyeva23a.html): co-author
+- [ION-C, arXiv 2024](https://arxiv.org/abs/2411.04243): co-author
+- [Greedy AutoAugment, Pattern Recognition Letters 2020](https://www.sciencedirect.com/science/article/pii/S0167865520303305): co-author
+
+## Optional
+
+- [Why L1 Gives Zeros](https://sajadabvi.github.io/blog/why-l1-gives-zeros/): lecture notes on L1 and L2 regularization
+- [Why Cross-Entropy?](https://sajadabvi.github.io/blog/why-cross-entropy/): lecture notes on loss functions
