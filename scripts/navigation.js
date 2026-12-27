@@ -2,13 +2,13 @@
  * Modern Mobile Navigation & Image Lightbox
  * Clean, accessible hamburger menu with smooth animations
  * Full-screen image viewer with captions
- * Version: 2.2
+ * Version: 2.4
  */
 
 (function() {
   'use strict';
   
-  console.log('Navigation script loaded - Version 2.2');
+  console.log('Navigation script loaded - Version 2.4');
 
   function initNavigation() {
     const hamburger = document.querySelector('.hamburger');
@@ -156,6 +156,10 @@
       if (nextEl && nextEl.tagName === 'P') {
         return nextEl.textContent.trim();
       }
+      // Gallery photos are shown without a caption; alt text is for screen readers
+      if (img.closest('.photo-gallery')) {
+        return '';
+      }
       return img.alt || '';
     }
 
@@ -164,7 +168,8 @@
       if (!img) {
         return;
       }
-      lightboxImg.src = img.src;
+      // Gallery thumbnails point to a larger version for fullscreen viewing
+      lightboxImg.src = img.dataset.full || img.src;
       lightboxImg.alt = img.alt;
       lightboxCaption.textContent = getImageCaption(img);
 
