@@ -45,6 +45,13 @@ To test the website locally:
 - `/contact/` - Contact information
 - `/photography/` - Photography portfolio
 
+## AI Agent Files
+
+- `/llms.txt` - Candidate summary for AI agents and recruiting tools (edit by hand)
+- `/resume/index.md`, `/projects/index.md` - Markdown copies of those pages. After editing either page, run `python3 scripts/build_agent_files.py`
+- `/index.html` - JSON-LD profile data in the `<head>` (edit by hand)
+- `/robots.txt`, `/sitemap.xml` - Crawler access and page list; add new pages to the sitemap
+
 ## Deployment
 
 This site is deployed on GitHub Pages. Any commits to the `main` branch will automatically update the live site.
