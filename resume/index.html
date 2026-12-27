@@ -53,24 +53,24 @@
             <p><strong>B.S., Electrical Engineering</strong> – Ferdowsi University of Mashhad, Iran (Sep 2019) — GPA 4.0/4.0</p>
 
             <h2>Research Experience</h2>
-            <p><strong>Researcher</strong>, Georgia Tech School of ECE and TReNDS Center, Atlanta, GA (Aug 2020 – Present)<br>
-            <em>Graduate Research Assistant through Aug 2026, continuing research affiliation since the Ph.D.; TReNDS is a tri-university neuroimaging and data-science center.</em></p>
+            <p><strong>Researcher</strong>, Georgia Tech School of ECE, Atlanta, GA (Aug 2020 – Present)<br>
+            <em>Graduate Research Assistant through Aug 2026.</em></p>
 
             <p><strong>RnR: causal discovery from noisy, slowly sampled time series</strong> (NeurIPS 2026)</p>
             <ul>
-                <li>Built RnR, a solver that takes the output of standard causal-discovery methods and corrects the errors slow sampling introduces (indirect influences that appear direct); raised edge F1 by 45% over four widely used methods.</li>
+                <li>Built RnR, a solver that takes the output of standard causal-discovery methods and corrects the errors slow sampling introduces (indirect influences that appear direct); raised edge F1 by 46% on average over four widely used methods.</li>
                 <li>Weights each input edge by reliability, so contradictory inputs yield the closest consistent causal graph instead of a failure; solved exactly, with a staged search that keeps the solver fast enough for real fMRI data.</li>
                 <li>Applied it to brain-imaging time series from 311 subjects (patients vs. controls) with collaborators at Yale and the University of Virginia: found more directed group-difference connections than five standard methods, and tighter preprocessing raised cross-subject reproducibility (Jaccard overlap) from 0.31 to 0.46.</li>
                 <li>Audited the solver pipeline end to end, found and fixed silent correctness bugs, and added unit tests and a regression checklist that every new analysis pipeline must pass.</li>
             </ul>
 
-            <p><strong>Transformers for causal discovery from slowly sampled time series</strong> (paper in preparation)</p>
+            <p><strong>Transformers for causal discovery from slowly sampled time series</strong> (preprint)</p>
             <ul>
-                <li>Trained a transformer on ~1M simulated multichannel recordings to score directed links directly from slowly sampled data (AUROC 0.71–0.77 across sampling rates); trained on A100/H100 GPUs via SLURM.</li>
+                <li>Trained a transformer on ~1M simulated multichannel recordings to score directed links directly from slowly sampled data (AUROC 0.71–0.77 across sampling rates; 0.71 under threefold undersampling, against 0.64 for a linear baseline); trained on A100/H100 GPUs via SLURM.</li>
                 <li>Built an evaluation harness that requires every model to beat a no-data baseline and shuffled-time controls; it caught a data-leakage bug in a synthetic benchmark before any result was reported.</li>
             </ul>
 
-            <p><strong>LLM-guided selection among equivalent causal graphs</strong> (ongoing)</p>
+            <p><strong>LLM-guided selection among equivalent causal graphs</strong> (preprint)</p>
             <ul>
                 <li>Fine-tuned open-weight LLMs (Mistral-7B, Llama-3-8B; LoRA/QLoRA with Hugging Face PEFT) to choose the true causal graph among candidates the data alone cannot distinguish, using chain-of-thought reasoning and domain knowledge; built the simulator-backed training set and the benchmark (selection accuracy, edge F1).</li>
             </ul>
@@ -101,7 +101,7 @@
 
             <h2>Publications</h2>
             <ul>
-                <li><strong>M. Abavisani</strong> et al. <em>RnR: A Meta-Solver for Causal Discovery in Undersampled Time Series.</em> NeurIPS 2026.</li>
+                <li><strong>M. Abavisani</strong>, K. Solovyeva, D. Danks, V. Calhoun, S. Plis. <em>RnR: A Meta-Solver for Causal Discovery in Undersampled Time Series.</em> NeurIPS 2026.</li>
                 <li><strong>M. Abavisani</strong>, K. Solovyeva, D. Danks, G. Pearlson, V. Calhoun, S. Plis. <em>Recovering Directional Brain Networks under Temporal Undersampling: An Application to Schizophrenia.</em> Under review, Network Neuroscience (<a href="https://doi.org/10.64898/2026.08.09.743708" target="_blank" rel="noopener noreferrer">bioRxiv 2026.08.09.743708</a>).</li>
                 <li>P. Nair, P. Bhandari, <strong>M. Abavisani</strong>, S. Plis, D. Danks. <em>ION-C: Integration of Overlapping Networks via Constraints.</em> Under review, ICLR 2027 (<a href="https://arxiv.org/abs/2411.04243" target="_blank" rel="noopener noreferrer">arXiv</a>).</li>
                 <li><strong>M. Abavisani</strong>, D. Danks, S. Plis. <em>GRACE-C: Generalized Rate Agnostic Causal Estimation via Constraints.</em> ICLR 2023 (notable top 25%; oral presentation) (<a href="https://openreview.net/forum?id=B_pCIsX8KL_" target="_blank" rel="noopener noreferrer">OpenReview</a>).</li>
@@ -113,18 +113,29 @@
             <h2>Technical Skills</h2>
             <ul>
                 <li><strong>Languages: </strong>Python (primary), C++, Java, R, SQL, Bash</li>
-                <li><strong>ML &amp; statistics: </strong>PyTorch, TensorFlow, scikit-learn, NumPy, SciPy, pandas, statsmodels; hypothesis testing, bootstrap, false discovery rate control</li>
-                <li><strong>Causal inference &amp; time series: </strong>causal discovery, Granger causality, VAR, PCMCI, multivariate time-series modeling, evaluation design with pre-specified baselines and negative controls</li>
-                <li><strong>LLM systems: </strong>Hugging Face Transformers and PEFT (LoRA/QLoRA), retrieval-augmented generation, multi-agent pipelines, evaluation harnesses, local inference (Ollama), FastAPI</li>
-                <li><strong>Graphs &amp; optimization: </strong>graph algorithms, combinatorial optimization (answer set programming, clingo)</li>
+                <li><strong>ML &amp; statistics: </strong>PyTorch, TensorFlow, scikit-learn, NumPy, SciPy, pandas, statsmodels; hypothesis testing, bootstrap, false discovery rate control, model quantization, CUDA programming</li>
+                <li><strong>Causal inference &amp; time series: </strong>causal discovery, Granger causality, VAR, PCMCI, likelihood estimation, multivariate time-series modeling, evaluation design with pre-specified baselines and negative controls</li>
+                <li><strong>LLM systems: </strong>Hugging Face Transformers and PEFT (LoRA/QLoRA), axial attention, time-series tokenization, retrieval-augmented generation, multi-agent pipelines, evaluation harnesses, local inference (Ollama), FastAPI</li>
+                <li><strong>Graphs &amp; optimization: </strong>graph algorithms, combinatorial optimization (answer set programming, clingo), NetworkX</li>
                 <li><strong>Infrastructure: </strong>Linux, SLURM HPC clusters (A100/H100 GPUs), Docker, Git, GitHub Actions CI/CD, pytest, AI-assisted development (Claude Code)</li>
             </ul>
 
-            <h2>Selected Projects</h2>
-            <p><strong>News-screening pipeline on local LLMs</strong> (Jul 2026 – Present)</p>
+            <h2>Industry Consulting</h2>
+            <p><strong>Independent Machine Learning Consultant</strong>, private investment firm, freelance (Jul 2026 – Present)</p>
+            <p><strong>News screening with local LLMs</strong></p>
             <ul>
-                <li>Seven-stage LLM pipeline that screens market news for a stock portfolio and has run unattended every trading day since Jul 2026: two local open-weight models (Qwen3.5-122B, Gemma 4 on Ollama) classify each item independently and only agreeing calls pass; checkpointed so one bad input never stops a run.</li>
-                <li>Multi-model ensemble served through FastAPI as an OpenAI-compatible API: several models answer, rank each other's answers blind, and a final model writes the synthesis.</li>
+                <li>Designed and deployed a production LLM system that screens hundreds of financial news articles daily across approximately 40 securities, saving the investment team hours of manual research.</li>
+                <li>Deployed open-weight language models (Qwen3.5-122B and Gemma 4) locally through Ollama to preserve financial data privacy and minimize inference costs.</li>
+                <li>Implemented a multi-model consensus mechanism with independent classification, automated checkpointing, and fault recovery to improve screening reliability.</li>
+                <li>Developed an OpenAI-compatible inference API using FastAPI, incorporating blind peer ranking and multi-model response synthesis.</li>
+                <li>Continuously refined screening criteria and system functionality based on feedback from investment professionals, supporting ongoing daily operations.</li>
+            </ul>
+
+            <h2>Selected Projects</h2>
+            <p><strong>Distinguishing causal graphs under undersampling</strong> (Nov 2026)</p>
+            <ul>
+                <li>Compared likelihood ranking, neural networks and temporal motifs across 120 equivalence classes of six-node graphs. On 9,456 simulations with 1,200 samples each, likelihood ranking selected the true graph from the candidates 78.5% of the time versus 28.7% by chance.</li>
+                <li>Derived a covariance test that reveals a hidden edge in a family of linear systems, and constructed distinct graphs that yield identical observed distributions, establishing a limit on recovery.</li>
             </ul>
 
             <p><strong>Local LLM Monitor</strong> (Jul 2026)</p>

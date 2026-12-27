@@ -179,7 +179,7 @@
                 </div>
                 <div class="project-content">
                     <div class="project-description">
-                        <p>Earlier work in this line (GRACE-C, RnR) recovers causal structure from slowly sampled recordings with exact combinatorial solvers. This project asks whether a learned model can take over that role: treat multichannel brain recordings as a language with a discrete "brain vocabulary", train transformers on the token sequences, and let the network read directed structure from data sampled more slowly than the process that generated it. <strong>Status:</strong> paper in preparation; all results so far are on simulated data.</p>
+                        <p>Earlier work in this line (GRACE-C, RnR) recovers causal structure from slowly sampled recordings with exact combinatorial solvers. This project asks whether a learned model can take over that role: treat multichannel brain recordings as a language with a discrete "brain vocabulary", train transformers on the token sequences, and let the network read directed structure from data sampled more slowly than the process that generated it. <strong>Status:</strong> preprint; all results so far are on simulated data.</p>
 
                         <p><strong>What was built, and what it showed:</strong></p>
                         <ul style="margin-left: 2rem; margin-bottom: 1rem;">
@@ -418,7 +418,7 @@
                             <li><strong>Three-stage lexicographic optimization</strong> in a single solve call (density, then latent structure, then edge orientation), with global optimality preserved at each stage.</li>
                         </ul>
 
-                        <p><strong>Results:</strong> <strong>45% higher edge F1</strong> than the four methods whose output it refines.</p>
+                        <p><strong>Results:</strong> <strong>46% higher edge F1</strong> on average than the four methods whose output it refines.</p>
 
                         <p><strong>Application to schizophrenia (under review at Network Neuroscience).</strong> On resting-state fMRI from the multi-site FBIRN study (311 subjects, patients and controls), RnR recovered substantially more group-differentiating directed connections than five single-timescale estimators. Instead of a single graph it returns every graph consistent with the data, each tagged with the sampling rate that would produce it, and labels each recovered direction as stable across those rates or timescale-dependent. An audit of the preprocessing step raised the cross-subject reproducibility of the estimated graphs (Jaccard overlap) from 0.31 to 0.46.</p>
                     </div>
@@ -452,7 +452,7 @@
                 </div>
                 <div class="project-content">
                     <div class="project-description">
-                        <p><strong>ION-C</strong> builds one causal model from separate datasets that each measure a different, partly overlapping set of variables. It reformulates the earlier ION algorithm, which could not handle graphs with more than 6 nodes, in Answer Set Programming (ASP). The new method is provably sound and complete and scales to graphs with up to 25 nodes.</p>
+                        <p><strong>ION-C</strong> builds one causal model from separate datasets that each measure a different, partly overlapping set of variables. It reformulates the earlier ION algorithm, which could not handle graphs with more than 6 nodes, in Answer Set Programming (ASP). The new method is provably sound and complete and scales to graphs with 25+ nodes.</p>
                         <p>In simulation, causal links that appeared in at least 90% of solutions matched the ground truth 99.55% of the time. On European Social Survey data, ION-C found a plausible causal link between two variables that were never measured in the same survey.</p>
                         <p><strong>Status:</strong> under review at ICLR 2027 (preprint on arXiv, 2024).</p>
                     </div>
@@ -564,7 +564,7 @@
                 </div>
                 <div class="project-content">
                     <div class="project-description">
-                        <p>The gunfolds RASL algorithm efficiently enumerates <em>all</em> causal-timescale graphs consistent with an observed undersampled time series. In practice this equivalence class often holds dozens of candidates, and choosing among them usually takes domain knowledge or extra constraints. <strong>llm-causal-select</strong> trains an LLM to make that choice. <strong>Status:</strong> in progress; no accuracy results yet.</p>
+                        <p>The gunfolds RASL algorithm efficiently enumerates <em>all</em> causal-timescale graphs consistent with an observed undersampled time series. In practice this equivalence class often holds dozens of candidates, and choosing among them usually takes domain knowledge or extra constraints. <strong>llm-causal-select</strong> trains an LLM to make that choice. <strong>Status:</strong> preprint.</p>
 
                         <p><strong>Approach:</strong></p>
                         <ul style="margin-left: 2rem; margin-bottom: 1rem;">
